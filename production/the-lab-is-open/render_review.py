@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import tomllib
 from pathlib import Path
 
 
@@ -118,7 +119,13 @@ def main():
         book_dir = Path(temp) / "launch-keynote"
         film_dir = book_dir / "films/the-lab-is-open"
         film_dir.mkdir(parents=True)
-        shutil.copyfile(FILMS.parent / "book.toml", book_dir / "book.toml")
+        book_meta = FILMS.parent / "book.toml"
+        shutil.copyfile(book_meta, book_dir / "book.toml")
+        # The book validator resolves its registered long-form films even for a single-scene render.
+        for name in tomllib.loads(book_meta.read_text(encoding="utf-8")).get("films", {}).get("long_form", []):
+            registered = book_dir / "films" / name
+            registered.mkdir(exist_ok=True)
+            shutil.copyfile(FILMS / name / "film.json", registered / "film.json")
         meta = stage(film_dir, show, scenes)
         subprocess.run(["bash", ENGINE / "film.sh", film_dir, "tts"], cwd=ROOT, env=env, check=True)
         render_timed(film_dir, meta, args.fps, output, env)
