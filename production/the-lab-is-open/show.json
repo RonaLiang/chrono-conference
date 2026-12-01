@@ -1,0 +1,1630 @@
+{
+  "title": "The Lab Is Open.",
+  "script_date": "2026-12-01",
+  "planned_runtime": "60:00",
+  "edition": "V3 rehearsal. Research counts are the values in this script, not verified release-day totals.",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "pronunciation": {
+    "NyxID": "Nicks I D",
+    "NyxBot": "Nicks Bot",
+    "ChronoAI": "Chrono A I",
+    "Ornn": "Orn",
+    "heca": "Heh ka",
+    "trureturing": "True Re-Turing"
+  },
+  "scenes": [
+    {
+      "id": "cold_open",
+      "slot": "00:00–00:40",
+      "name": "The puzzle",
+      "headline": "8 moves?",
+      "detail": "A published bound meets one position.",
+      "kind": "bound",
+      "picture_brief": [
+        "镜头从老板搭建的 Chrono Metaverse 会场入口推进，穿过真实办公室数字孪生；大厅巨型屏幕中央只出现白色数字 8，无 Logo、无片名。",
+        "13 块拼图倒序排布。画面只保留三个数字：36 inversions → max 4 per move → at least 9 moves。",
+        "最后把 8 压暗，9 亮起；停留 2 秒。"
+      ],
+      "source_cue": "Film 025 / 13-tile sliding puzzle",
+      "lines": [
+        [
+          "Eight.",
+          "八步。"
+        ],
+        [
+          "That was the published prediction for this thirteen-tile puzzle.",
+          "这是文献对这道十三块拼图给出的预测。"
+        ],
+        [
+          "Now reverse the order.",
+          "现在把顺序倒过来。"
+        ],
+        [
+          "The position has thirty-six inversions.",
+          "这个局面有三十六个逆序。"
+        ],
+        [
+          "One legal move can remove at most four.",
+          "每次合法移动最多消去四个。"
+        ],
+        [
+          "Thirty-six divided by four is nine.",
+          "三十六除以四等于九。"
+        ],
+        [
+          "This position cannot be solved in eight moves.",
+          "这个局面八步解不开。"
+        ],
+        [
+          "Eight is one move short.",
+          "八步少了一步。"
+        ]
+      ]
+    },
+    {
+      "id": "one_case",
+      "slot": "00:40–02:15",
+      "name": "A single witness",
+      "headline": "One case is enough.",
+      "detail": "A universal bound has to hold for every allowed starting position.",
+      "kind": "card",
+      "picture_brief": [
+        "左侧显示原断言的通俗化版本；右侧显示倒序拼图 witness。",
+        "动画演示任何一步最多修正 4 个 inversions；进度条走到第 8 步仍未归零。",
+        "画面底部出现一个小标签：REFUTED。"
+      ],
+      "source_cue": "拼图动画 + 原断言卡片",
+      "lines": [
+        [
+          "You do not need to be a mathematician to see the logic.",
+          "这个道理谁都能看懂。"
+        ],
+        [
+          "An upper bound says every allowed case can be completed within that limit.",
+          "上界意味着每一种允许的情况都能在这个步数内完成。"
+        ],
+        [
+          "To prove it, every case must survive.",
+          "要证明它，每一种情况都得成立。"
+        ],
+        [
+          "To refute it, one valid case is enough.",
+          "要推翻它，一个合法的反例就够了。"
+        ],
+        [
+          "This reversed arrangement is that case.",
+          "这个逆序排列正是反例。"
+        ],
+        [
+          "It is not a simulation that merely looks difficult.",
+          "我们可以解释它到底难在哪里。"
+        ],
+        [
+          "It carries a lower bound.",
+          "所需步数有一个下界。"
+        ],
+        [
+          "The invariant starts at thirty-six.",
+          "这个局面的计数从三十六开始。"
+        ],
+        [
+          "Each legal move can change it by no more than four.",
+          "每一步最多改变四个。"
+        ],
+        [
+          "So fewer than nine moves cannot finish the job.",
+          "所以至少九步才能完成。"
+        ],
+        [
+          "One witness.",
+          "一个反例。"
+        ],
+        [
+          "One exact contradiction.",
+          "一个明确的矛盾。"
+        ],
+        [
+          "One published prediction no longer stands as encoded.",
+          "按这里写出的精确含义，这条已发表的预测被推翻了。"
+        ]
+      ]
+    },
+    {
+      "id": "evidence",
+      "slot": "02:15–03:30",
+      "name": "Follow the evidence",
+      "headline": "Open the claim.",
+      "detail": "Source paper   →   exact statement   →   witness   →   proof file",
+      "kind": "card",
+      "picture_brief": [
+        "真实屏幕录制：打开来源记录，框选原断言；切到形式化陈述；切到 frozen Lean 文件。",
+        "Lean 编译通过后，点击 commit hash 和公开 dossier。",
+        "全过程不做炫技缩放，鼠标路径慢、清晰、可复现。"
+      ],
+      "source_cue": "source → encoded claim → Lean theorem → commit",
+      "lines": [
+        [
+          "Now follow the result.",
+          "现在跟着这条结果往回看。"
+        ],
+        [
+          "Here is the source.",
+          "这里有原始出处。"
+        ],
+        [
+          "Here is the exact statement we encoded.",
+          "这里是我们写下的精确命题。"
+        ],
+        [
+          "Here is the witness.",
+          "这里是反例。"
+        ],
+        [
+          "Here is the frozen Lean theorem.",
+          "这里是已固定版本的 Lean 定理。"
+        ],
+        [
+          "And here is the public commit that preserves the record.",
+          "这次公开提交保存了当时的记录。"
+        ],
+        [
+          "Lean checks the exact formal statement and the proof object.",
+          "Lean 检查的是形式命题及其证明。"
+        ],
+        [
+          "It does not decide historical priority.",
+          "历史优先权需要另外查证。"
+        ],
+        [
+          "It does not decide whether our encoding captured every nuance the original author intended.",
+          "原作者想表达的每个细节是否都写对了，也要另外审阅。"
+        ],
+        [
+          "Those are separate review questions, and we keep them separate.",
+          "这些问题可以各自接受检查。"
+        ],
+        [
+          "The point is simple: the answer does not end on a slide.",
+          "这页幻灯片只是起点。"
+        ],
+        [
+          "You can continue into the evidence.",
+          "你可以继续点进证据。"
+        ]
+      ]
+    },
+    {
+      "id": "title",
+      "slot": "03:30–04:00",
+      "name": "ChronoAI",
+      "headline": "The Lab Is Open.",
+      "detail": "Bring a question.",
+      "kind": "card",
+      "picture_brief": [
+        "会场灯光熄灭，大厅主屏先出现 The Lab Is Open.，随后出现副标题与日期；镜头仍然停留在 Chrono Metaverse 内。",
+        "不出现人物、主持人或虚拟角色。"
+      ],
+      "source_cue": "纯黑片名卡",
+      "lines": [
+        [
+          "Tonight, we are not asking you to trust an answer.",
+          "今晚，你不必靠信任来接受一个答案。"
+        ],
+        [
+          "We are opening the path that produced it.",
+          "得出它的过程，现在向你打开。"
+        ],
+        [
+          "The Lab Is Open.",
+          "今晚，实验室开门。"
+        ]
+      ]
+    },
+    {
+      "id": "count",
+      "slot": "04:00–06:15",
+      "name": "Resolved formal results",
+      "headline": "2,364",
+      "detail": "Resolved entries in the V3 rehearsal snapshot. Proved or refuted.",
+      "kind": "count",
+      "picture_brief": [
+        "画面从刚才的 1 条结果开始，逐条加载 dossier；数字由 1 加速增长至发布日锁定值。",
+        "不要画 1880–2026 的历史曲线；当前公开数据不足以支持同口径的历史增长结论。",
+        "最终数字满屏停留 10 秒，右下角显示 release commit 与 as-of 时间。"
+      ],
+      "source_cue": "Truth public release / count-up animation",
+      "lines": [
+        [
+          "That was one result.",
+          "刚才只是其中一条结果。"
+        ],
+        [
+          "Now load the current public Truth release.",
+          "现在打开公开的 Truth 发布版本。"
+        ],
+        [
+          "Each entry is an exact formal result with a recorded status.",
+          "每个条目都有一个精确的形式化结果和记录在案的状态。"
+        ],
+        [
+          "Some end in a proof.",
+          "有些得到了证明。"
+        ],
+        [
+          "Some end in a counterexample.",
+          "有些找到了反例。"
+        ],
+        [
+          "Some remain open.",
+          "有些仍然悬而未决。"
+        ],
+        [
+          "The count you are watching is not a claim about the history of all mathematics.",
+          "这个计数有明确的范围。"
+        ],
+        [
+          "It is the number of resolved formal results in this public release, under one declared counting rule.",
+          "它按同一规则统计这个公开版本中已经有结论的形式化结果。"
+        ],
+        [
+          "As of the release we locked for this event, the total is two thousand, three hundred and sixty-four.",
+          "在这次发布会锁定的版本中，总数是两千三百六十四。"
+        ],
+        [
+          "Two thousand, three hundred and sixty-four resolved formal results.",
+          "两千三百六十四项有结论的形式化结果。"
+        ]
+      ]
+    },
+    {
+      "id": "split",
+      "slot": "06:15–08:30",
+      "name": "Inside the count",
+      "headline": "1,571 + 793",
+      "detail": "Proved + refuted. Another 33 entries remained open in this rehearsal snapshot.",
+      "kind": "card",
+      "picture_brief": [
+        "2,364 向左右分裂：1,571 PROVED / 793 REFUTED。",
+        "第三张卡片从边缘推入：33 UNRESOLVED ENTRIES。",
+        "用绿色、红色、灰色三色，但避免胜负感；三种状态同等清楚。"
+      ],
+      "source_cue": "Truth release status split",
+      "lines": [
+        [
+          "The total splits in two.",
+          "总数由两部分组成。"
+        ],
+        [
+          "One thousand, five hundred and seventy-one results are proved.",
+          "一千五百七十一项得到证明。"
+        ],
+        [
+          "Seven hundred and ninety-three are refuted.",
+          "七百九十三项被反例推翻。"
+        ],
+        [
+          "And thirty-three entries in the current catalogue remain unresolved.",
+          "目录里还有三十三项尚无结论。"
+        ],
+        [
+          "This distinction matters.",
+          "这个区别很重要。"
+        ],
+        [
+          "A system that only celebrates proofs learns to hide the moment a beautiful idea fails.",
+          "如果只庆祝证明，一个漂亮的想法失败时就容易被藏起来。"
+        ],
+        [
+          "We keep both outcomes.",
+          "两种结果我们都保留。"
+        ],
+        [
+          "A proof tells us why every allowed case works.",
+          "证明说明每一种允许的情况为何成立。"
+        ],
+        [
+          "A refutation tells us exactly where a claim breaks.",
+          "反例指出命题在哪一种情况下失效。"
+        ],
+        [
+          "Both move the boundary of knowledge.",
+          "两者都让我们多知道一点。"
+        ],
+        [
+          "And an unresolved entry stays unresolved.",
+          "没有结论的条目会继续标为未解决。"
+        ],
+        [
+          "We do not round it up into success.",
+          "它们不会被计入成功。"
+        ]
+      ]
+    },
+    {
+      "id": "scope",
+      "slot": "08:30–10:30",
+      "name": "What is counted",
+      "headline": "One release. One rule.",
+      "detail": "Each entry has a precisely stated claim and a recorded outcome.",
+      "kind": "card",
+      "picture_brief": [
+        "画面左右两栏：THIS NUMBER SAYS / THIS NUMBER DOES NOT SAY。",
+        "只保留每栏三行；旁白讲清边界。"
+      ],
+      "source_cue": "Definition card / counting rule",
+      "lines": [
+        [
+          "A large number is useful only if the counting rule is clear.",
+          "只有讲清楚统计规则，大数字才有意义。"
+        ],
+        [
+          "This number says that the current public release contains two thousand, three hundred and sixty-four exact formal results with a recorded resolution: proved or refuted.",
+          "当前公开版本里，有两千三百六十四项精确形式化结果被标为已证明或已反驳。"
+        ],
+        [
+          "It does not say that every entry was a famous open problem.",
+          "这不代表每一项都是著名公开难题。"
+        ],
+        [
+          "It does not say that every result is a world first.",
+          "也不代表每一项都是全球首次解决。"
+        ],
+        [
+          "It does not say that every source author has independently reviewed our encoding.",
+          "原作者也未必逐项独立审核过我们的形式化表述。"
+        ],
+        [
+          "Novelty, prior art, source fidelity and mathematical validity are related questions, but they are not the same question.",
+          "新颖性、已有工作、是否忠于原文和数学正确性，各自需要证据。"
+        ],
+        [
+          "The strongest number is not the biggest number.",
+          "数字的说服力来自它的含义。"
+        ],
+        [
+          "It is the number that another person can define, inspect and reproduce.",
+          "别人应该能够定义、检查并复现它。"
+        ]
+      ]
+    },
+    {
+      "id": "encode",
+      "slot": "10:30–14:00",
+      "name": "Inside the research",
+      "headline": "What exactly is the claim?",
+      "detail": "Name the objects, allowed moves, assumptions and proposed bound.",
+      "kind": "card",
+      "picture_brief": [
+        "一段自然语言问题逐层收缩为：对象、量词、假设、结论。",
+        "右侧固定显示四张卡：SOURCE / EXACT CLAIM / ASSUMPTIONS / BOUNDARY。",
+        "用滑块拼图案例回扣开场，避免突然换知识领域。"
+      ],
+      "source_cue": "真实 source dossier + claim boundary",
+      "lines": [
+        [
+          "The work begins before a model searches for an answer.",
+          "模型开始找答案以前，研究就开始了。"
+        ],
+        [
+          "A sentence in a paper is written for a human reader.",
+          "论文里的句子是写给人看的。"
+        ],
+        [
+          "It may rely on notation defined twenty pages earlier.",
+          "符号可能定义在二十页以前。"
+        ],
+        [
+          "It may inherit assumptions from a field.",
+          "它可能沿用了整个领域的假设。"
+        ],
+        [
+          "It may leave an edge case implicit.",
+          "也可能没有明说某个边界情形。"
+        ],
+        [
+          "A proof assistant accepts none of that ambiguity.",
+          "证明助手要求把这些都说明白。"
+        ],
+        [
+          "So the first job is to turn the source question into an exact claim.",
+          "第一步就是把原问题写成一个精确命题。"
+        ],
+        [
+          "What are the objects?",
+          "研究对象是什么？"
+        ],
+        [
+          "What is quantified?",
+          "量词覆盖什么范围？"
+        ],
+        [
+          "Which assumptions are allowed?",
+          "允许用哪些假设？"
+        ],
+        [
+          "What would count as a proof?",
+          "什么算证明？"
+        ],
+        [
+          "What single witness would count as a refutation?",
+          "哪一个具体的例子足以反驳？"
+        ],
+        [
+          "And where does the claim stop?",
+          "命题的边界在哪里？"
+        ],
+        [
+          "For the puzzle result, we do not encode a vague sentence such as, ‘this puzzle is easy.’ We encode the permitted states, the legal moves, the proposed upper bound, and the specific witness that violates it.",
+          "回到拼图，必须明确允许的状态、合法移动、所提上界，以及违反上界的那个局面。"
+        ],
+        [
+          "This translation is part of the research.",
+          "这层转换本身就是研究。"
+        ],
+        [
+          "If the claim is encoded incorrectly, a perfectly valid Lean proof may still answer the wrong question.",
+          "如果命题写偏了，完全正确的 Lean 证明也可能答错题。"
+        ],
+        [
+          "That is why every dossier keeps the source, the exact statement and the claim boundary together.",
+          "所以每份研究档案都把来源、精确命题和适用范围放在一起。"
+        ],
+        [
+          "The formal result must be checkable.",
+          "形式结果必须可以检查。"
+        ],
+        [
+          "The correspondence to the source must remain reviewable.",
+          "它是否忠于原文也必须可以审阅。"
+        ]
+      ]
+    },
+    {
+      "id": "search",
+      "slot": "14:00–17:30",
+      "name": "Searching for an answer",
+      "headline": "What would count as success?",
+      "detail": "Record the acceptance test before running the search.",
+      "kind": "card",
+      "picture_brief": [
+        "问题卡进入多个并行分支：literature screen、small cases、search、counterexample、proof plan。",
+        "在结果出现前写入 acceptance test：什么算 proof、什么算 refutation。",
+        "一批漂亮但不够的输出被标为 NOTE / EXPERIMENT / FAILED ROUTE，而非 RESULT。"
+      ],
+      "source_cue": "compute/test branches + preregistration record",
+      "lines": [
+        [
+          "Once the question is exact, AI becomes useful in a very specific way: it can search many routes cheaply and quickly.",
+          "问题写准之后，AI 可以迅速、低成本地搜索很多路径。"
+        ],
+        [
+          "One route checks small cases.",
+          "一路检查小规模例子。"
+        ],
+        [
+          "One looks for a counterexample.",
+          "一路找反例。"
+        ],
+        [
+          "One searches for a conserved quantity.",
+          "一路寻找不变量。"
+        ],
+        [
+          "One tries to connect the claim to a known theorem.",
+          "一路尝试接上已知定理。"
+        ],
+        [
+          "Another attempts a Lean proof skeleton.",
+          "还有一路尝试搭出 Lean 证明的骨架。"
+        ],
+        [
+          "The routes can run in parallel.",
+          "这些搜索可以同时进行。"
+        ],
+        [
+          "But speed creates a new risk.",
+          "速度也带来了新的风险。"
+        ],
+        [
+          "If the success condition changes after we see an attractive result, we can persuade ourselves that almost anything worked.",
+          "看到诱人的结果再修改成功标准，很容易说服自己什么都算成功。"
+        ],
+        [
+          "So the acceptance test is written first.",
+          "所以先写验收条件。"
+        ],
+        [
+          "What exact theorem must compile?",
+          "哪个精确定理必须编译通过？"
+        ],
+        [
+          "What witness must be produced?",
+          "要给出哪种见证？"
+        ],
+        [
+          "What assumptions are permitted?",
+          "允许哪些假设？"
+        ],
+        [
+          "Which evidence is necessary before the status changes?",
+          "状态变更前必须补齐哪些证据？"
+        ],
+        [
+          "Computation can reveal a pattern.",
+          "计算能揭示规律。"
+        ],
+        [
+          "It can find a candidate witness.",
+          "也能找到潜在反例。"
+        ],
+        [
+          "It can show that a route is promising.",
+          "还可以指出值得尝试的方向。"
+        ],
+        [
+          "But an experiment is not automatically a proof.",
+          "实验本身还需要证明来支持结论。"
+        ],
+        [
+          "The system keeps those layers distinct: notes, experiments, failed routes, candidate results, verified results.",
+          "笔记、实验、失败路线、候选结果和验证结果分别记录。"
+        ],
+        [
+          "AI is allowed to be fast.",
+          "AI 可以很快。"
+        ],
+        [
+          "The record is not allowed to be vague.",
+          "记录必须清楚。"
+        ]
+      ]
+    },
+    {
+      "id": "check",
+      "slot": "17:30–20:00",
+      "name": "Checking a claim",
+      "headline": "A result you can reopen.",
+      "detail": "The exact statement, proof file, assumptions and commit travel together.",
+      "kind": "card",
+      "picture_brief": [
+        "Lean 编译日志通过；随后出现 reviewer checklist：claim fidelity / assumptions / evidence / status。",
+        "将结果写入 frozen ledger，出现 commit hash 和时间戳。",
+        "若结果被修订，旧版本保留并连到新版本。"
+      ],
+      "source_cue": "Lean check + human review + frozen ledger",
+      "lines": [
+        [
+          "A candidate result is not the finish line.",
+          "候选结果只走完了第一段路。"
+        ],
+        [
+          "The exact statement and proof are checked in Lean.",
+          "Lean 检查精确命题和证明。"
+        ],
+        [
+          "The assumptions are made visible.",
+          "假设列在明处。"
+        ],
+        [
+          "The source correspondence is reviewed.",
+          "研究者审阅它与原文的对应关系。"
+        ],
+        [
+          "The evidence is attached.",
+          "证据一起附上。"
+        ],
+        [
+          "Then the result is frozen into a public record.",
+          "随后，这个版本被存入公开记录。"
+        ],
+        [
+          "Frozen does not mean beyond challenge.",
+          "记录仍然可以受到质疑。"
+        ],
+        [
+          "It means the version you saw cannot quietly change underneath you.",
+          "固定版本让你看到的内容有据可查。"
+        ],
+        [
+          "If a mistake is found, the correction gets its own record.",
+          "发现错误，就为更正另留一条记录。"
+        ],
+        [
+          "The earlier version remains part of the history.",
+          "旧版本也保留在历史里。"
+        ],
+        [
+          "That makes disagreement productive.",
+          "这样争论就有了具体对象。"
+        ],
+        [
+          "A reviewer can point to the exact statement, exact line and exact version under dispute.",
+          "审阅者可以直接指明哪条命题、哪一行、哪一个版本有问题。"
+        ],
+        [
+          "The system is designed to replace ‘trust us’ with a more useful invitation: show us where the chain breaks.",
+          "如果你发现证据链断了，请指出来。"
+        ]
+      ]
+    },
+    {
+      "id": "refutations",
+      "slot": "20:00–23:00",
+      "name": "Counterexamples",
+      "headline": "625 > 512",
+      "detail": "Nine binary answers distinguish at most 512 cases. The construction has 625.",
+      "kind": "card",
+      "picture_brief": [
+        "使用 Film 025 原始真实画面，切四个主案例，每个约 30 秒；其余四个做 3 秒卡片。",
+        "主案例：13-tile puzzle 8→9；egg-drop 625>512；W18 的 262,144 个初始状态；OEIS/Greathouse 相差 1。",
+        "每个案例结尾统一出现：WITNESS FOUND → result : ¬ claim。"
+      ],
+      "source_cue": "Film 025 — Counterexample Hunter",
+      "lines": [
+        [
+          "The same pattern appears again and again.",
+          "在许多例子里，同一套逻辑反复出现。"
+        ],
+        [
+          "A bound says nine.",
+          "一个上界给出九。"
+        ],
+        [
+          "A construction produces six hundred and twenty-five distinguishable points where nine binary outcomes can separate only five hundred and twelve.",
+          "具体构造产生六百二十五个需要区分的点，而九个二元结果最多区分五百一十二种情况。"
+        ],
+        [
+          "The bound breaks.",
+          "这个上界于是失效。"
+        ],
+        [
+          "A dynamical claim predicts a persistent infection on a wheel of eighteen vertices.",
+          "一个动力系统命题预测，在十八个顶点的轮图上感染会持续。"
+        ],
+        [
+          "Every one of the two hundred and sixty-two thousand, one hundred and forty-four initial states reaches the all-healthy state by step twenty-five.",
+          "但全部二十六万二千一百四十四种初态都在第二十五步内回到全体健康状态。"
+        ],
+        [
+          "The encoded claim breaks.",
+          "这个形式命题被反驳。"
+        ],
+        [
+          "A sequence formula runs correctly through an enormous range.",
+          "另一个数列公式在很大的范围内都算对了。"
+        ],
+        [
+          "Then, at one specific index, the conjectured value and the true value differ by one.",
+          "直到某个下标，猜测值和真值差了一。"
+        ],
+        [
+          "The formula breaks.",
+          "公式失效。"
+        ],
+        [
+          "And the puzzle from our opening needs at least nine moves, not eight.",
+          "开头的拼图也至少需要九步。"
+        ],
+        [
+          "Different fields.",
+          "领域不同。"
+        ],
+        [
+          "Different objects.",
+          "对象各异。"
+        ],
+        [
+          "The same discipline: preserve the source, produce the witness, formalize the contradiction, freeze the result.",
+          "同样要保留出处、给出见证、形式化矛盾并固定版本。"
+        ],
+        [
+          "These witnesses do not claim to settle every surrounding research programme.",
+          "这些例子没有给周围的整个研究领域画上句号。"
+        ],
+        [
+          "They settle the exact claims shown on screen.",
+          "它们回答的是屏幕上写明的精确命题。"
+        ]
+      ]
+    },
+    {
+      "id": "proofs",
+      "slot": "23:00–26:00",
+      "name": "From guess to theorem",
+      "headline": "Every allowed case.",
+      "detail": "A proof must cover every input allowed by its assumptions.",
+      "kind": "card",
+      "picture_brief": [
+        "先用一条横线分屏：ONE WITNESS / EVERY CASE。",
+        "播放 Film 026 的 8 个 proof-result 快切；随后停在 Film 024 Eight Lights。",
+        "Eight Lights 画面显示 n≥13 与 Z(P(n,3))=8，随后拉到 frozen Lean files。"
+      ],
+      "source_cue": "Film 026 + Film 024",
+      "lines": [
+        [
+          "Refutation can stop at one witness.",
+          "反驳找到一个见证就够了。"
+        ],
+        [
+          "Proof has the opposite burden.",
+          "证明承担另一种责任。"
+        ],
+        [
+          "It must explain every case allowed by the statement.",
+          "命题允许的每一种情况都要得到解释。"
+        ],
+        [
+          "In From Guess to Theorem, eight encoded conjectures end not with a successful test, but with frozen Lean results of the form: result, colon, claim.",
+          "在《From Guess to Theorem》中，八个形式化猜想留下了 Lean 核查过的定理，为对应命题提供证明。"
+        ],
+        [
+          "In Eight Lights, the statement covers every n greater than or equal to thirteen.",
+          "《Eight Lights》里的陈述覆盖所有大于或等于十三的 n。"
+        ],
+        [
+          "Earlier computation could check examples.",
+          "先前的计算只能检验若干例子。"
+        ],
+        [
+          "A proof must cross the word every.",
+          "证明要跨过“所有”这两个字。"
+        ],
+        [
+          "That difference is why a graph that works for a thousand inputs is still not the same object as a theorem.",
+          "一千个输入都算对了，与证明定理仍有距离。"
+        ],
+        [
+          "The interface may show a green result card.",
+          "界面上你会看到一张绿色结果卡。"
+        ],
+        [
+          "Behind it are definitions, lemmas, assumptions, proof files and a commit that another person can inspect.",
+          "卡片背后有定义、引理、假设、证明文件和可查的提交。"
+        ],
+        [
+          "The satisfying moment is not the green card.",
+          "绿色只是一个入口。"
+        ],
+        [
+          "It is the fact that the card has somewhere deeper to go.",
+          "点进去，你能看到它为什么成立。"
+        ]
+      ]
+    },
+    {
+      "id": "rejections",
+      "slot": "26:00–29:00",
+      "name": "Odd covering systems",
+      "headline": "13 days. Still open.",
+      "detail": "915 commits and two rejected proof attempts. The gap remains on record.",
+      "kind": "card",
+      "picture_brief": [
+        "时间线：DAY 1 → DAY 13；计数器停在 915 commits。",
+        "两个看似完整的 proof attempt 先标 COMPLETE，随后逐行 audit 变为 REJECTED。",
+        "终屏不是成功，而是大字 OPEN；旁边显示“more accurate map”。"
+      ],
+      "source_cue": "Film 020 — Odd Covering Systems",
+      "lines": [
+        [
+          "The strongest evidence of a research system is not that it always produces an answer.",
+          "怎样判断一套研究系统是否可靠？"
+        ],
+        [
+          "It is what happens when the answer fails.",
+          "看看答案失败之后发生了什么。"
+        ],
+        [
+          "On one route through the odd covering systems problem, the work ran for thirteen days and produced nine hundred and fifteen commits.",
+          "关于奇数覆盖系统，有条路线跑了十三天，留下九百一十五次提交。"
+        ],
+        [
+          "Twice, a route looked like a complete proof.",
+          "有两次，一条路线看起来已经构成完整证明。"
+        ],
+        [
+          "Twice, line-by-line audit found that it did not close the claim.",
+          "两次逐行审查都找到了未闭合的环节。"
+        ],
+        [
+          "So the status did not become proved.",
+          "所以状态没有改为“已证明”。"
+        ],
+        [
+          "The failed versions stayed in the record.",
+          "失败版本留在记录里。"
+        ],
+        [
+          "The missing steps became explicit.",
+          "缺失的步骤被逐项写明。"
+        ],
+        [
+          "The map of the problem improved.",
+          "问题的轮廓更清楚了。"
+        ],
+        [
+          "And the problem remained open.",
+          "问题依然开放。"
+        ],
+        [
+          "This is not a disappointing ending.",
+          "这个结尾也有价值。"
+        ],
+        [
+          "It is the scientific ending.",
+          "这是科学研究应有的结尾。"
+        ],
+        [
+          "If AI makes failed attempts cheap, the competitive advantage is not generating more of them.",
+          "AI 让重复尝试的成本下降，尝试的数量本身很容易增加。"
+        ],
+        [
+          "It is building the memory and judgment to reject them faster, preserve what was learned, and start the next run from a better place.",
+          "更有价值的是积累判断力，尽早淘汰走不通的路线，让下一次从学到的地方开始。"
+        ]
+      ]
+    },
+    {
+      "id": "ledger",
+      "slot": "29:00–31:30",
+      "name": "Reading the record",
+      "headline": "Work backwards.",
+      "detail": "Claim   →   assumptions   →   evidence   →   source   →   commit",
+      "kind": "card",
+      "picture_brief": [
+        "从结果卡点击 source；返回点击 exact claim；再点 Lean file；最后点 commit。",
+        "同一套动作在 proved、refuted、open 三种状态各演示一次。"
+      ],
+      "source_cue": "Truth ledger / GitHub / Lean",
+      "lines": [
+        [
+          "A public result should survive a simple test: can a stranger follow it backwards?",
+          "一项公开结果要经得起一个简单测试：陌生人能倒着找到它的来路吗？"
+        ],
+        [
+          "Start with the conclusion.",
+          "从结论开始。"
+        ],
+        [
+          "Open the exact claim.",
+          "打开精确命题。"
+        ],
+        [
+          "Inspect the assumptions.",
+          "逐项检查假设。"
+        ],
+        [
+          "Read the witness or the proof.",
+          "读见证或证明。"
+        ],
+        [
+          "Follow the source.",
+          "回到原始出处。"
+        ],
+        [
+          "Open the Lean file.",
+          "打开 Lean 文件。"
+        ],
+        [
+          "Check the commit.",
+          "查看对应提交。"
+        ],
+        [
+          "The path is the same whether the status is proved, refuted or open.",
+          "已证明、已反驳、尚开放，都能沿这条路径检查。"
+        ],
+        [
+          "This is why the public ledger matters.",
+          "这就是公开研究记录的价值。"
+        ],
+        [
+          "It turns a result from a sentence into an addressable object.",
+          "它给每个结果一个可以找到的地址。"
+        ],
+        [
+          "A journalist can cite it.",
+          "记者能引用。"
+        ],
+        [
+          "A mathematician can challenge it.",
+          "数学家能质疑。"
+        ],
+        [
+          "An engineer can reproduce it.",
+          "工程师能复现。"
+        ],
+        [
+          "A future agent can retrieve it without relying on a summary written months later.",
+          "未来的智能体也能调取原始记录。"
+        ],
+        [
+          "We do not want a library of confident answers.",
+          "充满自信的回答很容易堆满一座图书馆。"
+        ],
+        [
+          "We want a library of inspectable research objects.",
+          "我们想留下的是一份份可以检查的研究对象。"
+        ]
+      ]
+    },
+    {
+      "id": "observatory",
+      "slot": "31:30–35:00",
+      "name": "The public observatory",
+      "headline": "19,022 nodes",
+      "detail": "28,774 directed dependencies in the cited snapshot. The browser displays a sample.",
+      "kind": "card",
+      "picture_brief": [
+        "镜头进入会场 meeting room；墙面打开 live.trureturing.org，先全景，再点一个节点，再追一条依赖边，再打开公开源码。",
+        "屏幕角落显示 pinned snapshot：19,022 verified nodes / 28,774 directed dependencies。",
+        "90 秒真实操作后切回录屏保险版本；现场不让语音助手承担关键叙事。"
+      ],
+      "source_cue": "live.trureturing.org / pinned snapshot",
+      "lines": [
+        [
+          "This is the public observatory built on the proof graph.",
+          "这座公开观测站建立在证明依赖图上。"
+        ],
+        [
+          "The pinned snapshot behind this view contains nineteen thousand and twenty-two verified nodes and twenty-eight thousand, seven hundred and seventy-four directed dependencies.",
+          "固定快照里有一万九千零二十二个已验证节点，和两万八千七百七十四条有向依赖。"
+        ],
+        [
+          "For browser performance, the interface samples three thousand stars and one thousand, eight hundred and fifty edges.",
+          "为保证浏览器流畅，界面抽样绘制三千颗星和一千八百五十条连线。"
+        ],
+        [
+          "So this is not a claim that every node is simultaneously drawn on screen.",
+          "屏幕显示的是其中一部分。"
+        ],
+        [
+          "It is not a live map of people or agents.",
+          "这张图也不追踪人或智能体的实时位置。"
+        ],
+        [
+          "It is a navigable view of a public dependency graph.",
+          "你可以沿着公开的依赖关系探索。"
+        ],
+        [
+          "Choose one node.",
+          "选一个节点。"
+        ],
+        [
+          "Read its module.",
+          "读它的模块。"
+        ],
+        [
+          "Follow one dependency.",
+          "跟随一条依赖。"
+        ],
+        [
+          "Open the source.",
+          "打开源码。"
+        ],
+        [
+          "The scale is useful, but the click is more important.",
+          "规模很大，更重要的是你可以点进去。"
+        ],
+        [
+          "A large graph can impress from a distance.",
+          "远看，一张大图就很壮观。"
+        ],
+        [
+          "Trust begins when one point in the graph opens into a real statement, a real file and a real history.",
+          "点开其中一点，看到真实命题、文件和历史，信任才有了依据。"
+        ]
+      ],
+      "shots": [
+        {
+          "line": 0,
+          "image": "observatory-live.jpg",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "venue",
+      "slot": "35:00–38:00",
+      "name": "The venue",
+      "headline": "The room behind the screen.",
+      "detail": "Original views from the project’s public showcase.",
+      "kind": "venue",
+      "picture_brief": [
+        "镜头从观测站网页缓慢拉远：网页其实一直显示在会场巨型屏幕上；观众第一次看见完整大厅。",
+        "依次切换 RAW SCAN → OPTIMIZED → EXTENDED，展示真实办公室扫描、AI 优化模型与虚拟扩展区。",
+        "拖动全局时间线回放会场变化；镜头经过 reception、meeting room、lounge，最后停在入口。"
+      ],
+      "source_cue": "Chrono Metaverse real lobby digital twin + timeline",
+      "lines": [
+        [
+          "This whole time, you have been watching from inside another part of the system.",
+          "你刚才一直身处这套系统的另一个空间。"
+        ],
+        [
+          "Our founder did not rent a digital stage.",
+          "创始人没有租一个数字舞台。"
+        ],
+        [
+          "He built one.",
+          "他把它建了出来。"
+        ],
+        [
+          "Chrono Metaverse begins with a scan of the real ChronoAI lobby.",
+          "chrono-metaverse 的起点，是对 ChronoAI 真实办公室前台的扫描。"
+        ],
+        [
+          "AI reconstructs a clean, optimized model.",
+          "AI 据此重建出更规整的模型。"
+        ],
+        [
+          "Virtual space can extend beyond what physically exists.",
+          "虚拟空间可以延伸到现实办公室之外。"
+        ],
+        [
+          "Every published change enters one timeline and can be replayed.",
+          "每次发布的变动都进入同一条时间线，随时可以回放。"
+        ],
+        [
+          "The public viewer is read-only.",
+          "公众浏览界面目前只读。"
+        ],
+        [
+          "Updates enter through scoped APIs, with identity and permissions handled through NyxID.",
+          "更新通过限定范围的接口提交，身份和权限由 NyxID 管理。"
+        ],
+        [
+          "This is not a decorative backdrop.",
+          "这里承载的不只是舞台布景。"
+        ],
+        [
+          "It is a room with a record.",
+          "房间本身也有一份历史。"
+        ],
+        [
+          "And tonight, it becomes the front door to the lab.",
+          "今晚，它成了进入实验室的大门。"
+        ]
+      ],
+      "shots": [
+        {
+          "line": 0,
+          "image": "1-entry.jpg",
+          "label": "Inside the venue."
+        },
+        {
+          "line": 2,
+          "image": "6-overview.jpg",
+          "label": "The whole floor."
+        },
+        {
+          "line": 3,
+          "image": "2-reception.jpg",
+          "label": "Reception."
+        },
+        {
+          "line": 6,
+          "image": "3-meeting.jpg",
+          "label": "The meeting room."
+        },
+        {
+          "line": 8,
+          "image": "4-lounge.jpg",
+          "label": "The lounge."
+        },
+        {
+          "line": 11,
+          "image": "1-entry.jpg",
+          "label": "The lab is open."
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "slot": "38:00–41:30",
+      "name": "NyxID",
+      "headline": "Meet NyxBot.",
+      "detail": "NyxBot works inside NyxID. Its access can be scoped and revoked.",
+      "kind": "card",
+      "picture_brief": [
+        "会场墙面弹出一个 unresolved entry；访客选择它，NyxBot 在 NyxID 内打开任务。",
+        "右侧显示最小权限：public repository / Ornn registry / chosen model；原始密钥始终不可见。",
+        "NyxBot 追问目标、打开来源并返回证据；随后撤销 repository scope，同一动作显示 access denied。"
+      ],
+      "source_cue": "NyxID console + NyxBot inside NyxID + access log",
+      "lines": [
+        [
+          "Opening the door is not enough.",
+          "门打开只是第一步。"
+        ],
+        [
+          "To participate, an agent needs an identity, a job and a boundary.",
+          "智能体要参与，还需要身份、任务和权限边界。"
+        ],
+        [
+          "NyxID is the access layer.",
+          "NyxID 管理访问权限。"
+        ],
+        [
+          "It lets an agent reach approved tools and APIs without placing raw credentials inside the agent context.",
+          "智能体可以连接已获准的工具和接口，原始凭证留在它的上下文之外。"
+        ],
+        [
+          "Permission can be scoped, logged and revoked.",
+          "权限可以限定、记录，并随时撤回。"
+        ],
+        [
+          "NyxBot is not a separate product beside NyxID.",
+          "NyxBot 是 NyxID 里的一项功能。"
+        ],
+        [
+          "NyxBot is the main agent inside NyxID—the interface that helps a person turn an intention into work.",
+          "它是 NyxID 里的主智能体，帮人把意图变成工作。"
+        ],
+        [
+          "Choose this unresolved entry.",
+          "选中这条尚未解决的条目。"
+        ],
+        [
+          "NyxBot asks what we want to verify.",
+          "NyxBot 会问我们想验证什么。"
+        ],
+        [
+          "It can open the public source because that scope is allowed.",
+          "在许可范围内，它可以打开公开来源。"
+        ],
+        [
+          "It cannot touch anything outside the approved boundary.",
+          "范围之外的资源无法访问。"
+        ],
+        [
+          "Now revoke the repository scope and repeat the action.",
+          "现在撤回仓库权限，再做一次。"
+        ],
+        [
+          "Access denied.",
+          "访问被拒绝。"
+        ],
+        [
+          "NyxID controls access.",
+          "NyxID 管权限。"
+        ],
+        [
+          "NyxBot helps you act.",
+          "NyxBot 帮你做事。"
+        ]
+      ],
+      "shots": [
+        {
+          "line": 0,
+          "image": "nyxid-lobby.jpg",
+          "label": ""
+        },
+        {
+          "line": 10,
+          "image": "nyxid-revoked.jpg",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "skills",
+      "slot": "41:30–44:30",
+      "name": "Ornn",
+      "headline": "Keep the method.",
+      "detail": "Publish a correction as a versioned skill another agent can reuse.",
+      "kind": "card",
+      "picture_brief": [
+        "会场会议室桌面出现一个失败回答；人的纠正被整理成 instructions、example、acceptance test、version。",
+        "用五步动画展示 SEARCH → PULL → EXECUTE → IMPROVE → SHARE。",
+        "下一位访客进入同一问题时，NyxBot 拉取固定版本，不再从零犯同一个错。"
+      ],
+      "source_cue": "Ornn skill lifecycle + fixed research skill",
+      "lines": [
+        [
+          "Access lets an agent begin.",
+          "有了权限，智能体就可以开工。"
+        ],
+        [
+          "It does not stop the next agent from repeating the same mistake.",
+          "怎样让下一个智能体少踩同一个坑？"
+        ],
+        [
+          "A good correction often disappears when a chat ends.",
+          "一次纠正，往往随一段对话结束而消失。"
+        ],
+        [
+          "Ornn turns that correction into a reusable, versioned skill: instructions, examples, acceptance tests and a known version.",
+          "Ornn 把它存成有版本的技能，附上说明、例子和验收测试。"
+        ],
+        [
+          "An agent can search for the method, pull it, execute it, improve it and share the next version.",
+          "智能体可以搜索、取用、执行、改进并分享下一个版本。"
+        ],
+        [
+          "The skill does not contain the answer to every question.",
+          "一个技能无法预先写下所有答案。"
+        ],
+        [
+          "It preserves how to work: how to state the exact claim, attach evidence, test a result and record the boundary.",
+          "它留下的是方法：如何准确表述命题、附上证据、检验结果并写明边界。"
+        ],
+        [
+          "This is how rejection compounds.",
+          "这样，有效的否定可以不断积累。"
+        ],
+        [
+          "A failed route improves the method.",
+          "一条失败的路线改善了方法。"
+        ],
+        [
+          "The next participant starts with what the previous one learned.",
+          "下一个参与者从前人学到的地方开始。"
+        ]
+      ],
+      "shots": [
+        {
+          "line": 0,
+          "image": "ornn-registry.jpg",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "heca",
+      "slot": "44:30–48:30",
+      "name": "heca · preview",
+      "headline": "One question. Four roles.",
+      "detail": "Explore. Challenge. Formalize. Review. A preview of work in progress.",
+      "kind": "card",
+      "picture_brief": [
+        "会场 lounge 中央出现一张研究任务桌；同一个问题被拆成四个可见角色：Explorer / Counterexample Hunter / Formalizer / Reviewer。",
+        "四条轨道展示任务分派、交接、复核与驳回；任何失败不会被抹掉，而是留在时间线。",
+        "最终不是强行显示 SOLVED，而是返回一个带状态的结果：candidate / rejected / open / accepted。"
+      ],
+      "source_cue": "HECA shared workspace concept / prototype",
+      "lines": [
+        [
+          "Some questions are too large for one agent and too important for invisible handoffs.",
+          "有些问题太大，需要多人协作，每一次交接都应当看得见。"
+        ],
+        [
+          "heca is the orchestration layer we are building.",
+          "heca 是我们正在开发的编排工具。"
+        ],
+        [
+          "It brings coding agents into one shared workspace so they can collaborate, hand off tasks and review one another's work.",
+          "它让编程智能体进入同一个工作区，协作、交接并互相审查。"
+        ],
+        [
+          "One agent explores.",
+          "一个探索。"
+        ],
+        [
+          "One hunts for counterexamples.",
+          "一个找反例。"
+        ],
+        [
+          "One formalizes the exact claim.",
+          "一个把精确命题形式化。"
+        ],
+        [
+          "One reviews what the others want to publish.",
+          "一个审核准备公开的工作。"
+        ],
+        [
+          "The point is not to make four agents agree faster.",
+          "智能体有分工，意见也可能不同。"
+        ],
+        [
+          "The point is to make their roles, handoffs and rejections visible.",
+          "角色、交接和驳回理由都可以看见。"
+        ],
+        [
+          "heca is coming soon.",
+          "heca 还在开发中。"
+        ],
+        [
+          "Tonight, we are showing the operating model—not claiming general availability.",
+          "今晚展示的是它的工作方式，产品仍在预览阶段。"
+        ]
+      ],
+      "shots": [
+        {
+          "line": 0,
+          "image": "heca-canvas.jpg",
+          "label": ""
+        },
+        {
+          "line": 6,
+          "image": "heca-review.jpg",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "participate",
+      "slot": "48:30–52:00",
+      "name": "Taking part",
+      "headline": "Choose a question.",
+      "detail": "Bring the source and an exact claim. Leave something the next person can check.",
+      "kind": "card",
+      "picture_brief": [
+        "观众在会场主屏选择一个 unresolved entry；NyxBot 把它整理成精确任务。",
+        "Ornn 加载核查方法；HECA 原型分配 Explorer / Hunter / Formalizer / Reviewer；NyxID 显示每个 agent 的权限。",
+        "结果回到公共记录：若未通过 acceptance test，状态保持 OPEN，并留下候选路径与失败原因。",
+        "屏幕最后只保留四步：VISIT → CHOOSE → JOIN → CONTRIBUTE。"
+      ],
+      "source_cue": "Chrono Metaverse + NyxID/NyxBot + Ornn + HECA prototype",
+      "lines": [
+        [
+          "Now the products stop being a list and become one act of participation.",
+          "现在，把这几样工具用在同一次研究里。"
+        ],
+        [
+          "Enter the venue.",
+          "进入会场。"
+        ],
+        [
+          "Choose a public question.",
+          "选一道公开问题。"
+        ],
+        [
+          "NyxBot turns the intention into an exact brief.",
+          "NyxBot 帮你把意图写成精确任务。"
+        ],
+        [
+          "Ornn loads a method the next agent can reproduce.",
+          "Ornn 调用其他智能体也能复用的方法。"
+        ],
+        [
+          "heca assigns different agents to explore, challenge, formalize and review.",
+          "heca 为探索、质疑、形式化和审核安排不同角色。"
+        ],
+        [
+          "NyxID decides what each one may touch.",
+          "NyxID 决定每个角色可以访问什么。"
+        ],
+        [
+          "The system does not promise that every session ends with a solved problem.",
+          "研究不会每次都有答案。"
+        ],
+        [
+          "If the acceptance test fails, the status remains open.",
+          "没有达到预先写下的标准，问题仍标为开放。"
+        ],
+        [
+          "The candidate path, the rejection and the improved method remain available for the next run.",
+          "候选路线、驳回原因和改进的方法都会留给下一轮。"
+        ],
+        [
+          "Participation does not mean pressing a button and claiming discovery.",
+          "参与研究也许从一次点击开始。"
+        ],
+        [
+          "It means contributing work that another person can inspect, challenge and continue.",
+          "真正的贡献，是留下别人能够检查、挑战并接着做的工作。"
+        ]
+      ]
+    },
+    {
+      "id": "tools",
+      "slot": "52:00–55:30",
+      "name": "Research with others",
+      "headline": "Pick up the work.",
+      "detail": "A shared place, permissions, reusable methods and an inspectable record.",
+      "kind": "card",
+      "picture_brief": [
+        "镜头沿会场回走：入口是 Chrono Metaverse；门禁是 NyxID；工作界面是 NyxBot；方法库是 Ornn；协作桌是 HECA；远处主屏是 TrueRaturing public record。",
+        "不出现功能清单，只显示六层参与路径和一条从问题回到证据的线。"
+      ],
+      "source_cue": "participation stack architecture",
+      "lines": [
+        [
+          "The scientific revolution is not that AI gives more answers.",
+          "AI 的意义超出了提供更多答案。"
+        ],
+        [
+          "It is that more people can take part in research while methods, permissions and evidence remain visible.",
+          "更多人可以参与研究，方法、权限和证据始终清楚。"
+        ],
+        [
+          "trureturing makes questions, results and status public.",
+          "trureturing 公开问题、结果和状态。"
+        ],
+        [
+          "Chrono Metaverse gives the public a place to enter.",
+          "chrono-metaverse 提供一处可以进入的场所。"
+        ],
+        [
+          "NyxID gives people and agents an identity and a boundary.",
+          "NyxID 给人和智能体身份与权限边界。"
+        ],
+        [
+          "NyxBot helps them act.",
+          "NyxBot 帮他们做事。"
+        ],
+        [
+          "Ornn preserves the methods worth reusing.",
+          "Ornn 保存值得复用的方法。"
+        ],
+        [
+          "heca brings agents together around work that no single agent should own alone.",
+          "heca 让智能体一起承担需要协作的工作。"
+        ],
+        [
+          "These are not products placed after the science story.",
+          "这些产品都是从研究参与的需要中生长出来的。"
+        ],
+        [
+          "They are the participation infrastructure for the science story.",
+          "它们让更多人有办法加入。"
+        ],
+        [
+          "Chrono Metaverse is the place.",
+          "chrono-metaverse 是场所。"
+        ],
+        [
+          "NyxID lets you enter and act.",
+          "NyxID 让你获得权限并行动。"
+        ],
+        [
+          "NyxBot helps you work.",
+          "NyxBot 帮你工作。"
+        ],
+        [
+          "Ornn gives you methods.",
+          "Ornn 给你方法。"
+        ],
+        [
+          "heca brings agents together.",
+          "heca 把智能体组织在一起。"
+        ],
+        [
+          "trureturing keeps the result checkable.",
+          "trureturing 让结果可以检查。"
+        ]
+      ]
+    },
+    {
+      "id": "invite",
+      "slot": "55:30–58:00",
+      "name": "An invitation",
+      "headline": "Bring a question.",
+      "detail": "Enter the public venue or explore the research record.",
+      "kind": "card",
+      "picture_brief": [
+        "会场出现四扇入口：VISITOR / RESEARCHER / BUILDER / JOURNALIST。",
+        "Visitor 对应会场 share link；Researcher 对应 bring or challenge a question；Builder 对应 early access；Journalist 对应 public evidence pack。",
+        "所有入口最终汇合到会场主屏和一个待锁定二维码。"
+      ],
+      "source_cue": "venue share link / research contribution / early access / press kit",
+      "lines": [
+        [
+          "An open lab needs participants, not spectators.",
+          "开门的实验室需要愿意动手的人。"
+        ],
+        [
+          "If you are curious, enter the public venue and explore the record.",
+          "如果你只是好奇，先进入会场，浏览公开记录。"
+        ],
+        [
+          "If you are a mathematician or researcher, bring a question, challenge an encoding, test a proof or show us where a result should remain open.",
+          "如果你做研究，可以带来问题、质疑某个编码、检验证明，或指出哪一条还应保持开放。"
+        ],
+        [
+          "If you build agents, apply for early access and help us make permissions, methods and handoffs more inspectable.",
+          "如果你开发智能体，可以申请早期体验，帮助改进权限、方法和交接记录。"
+        ],
+        [
+          "If you are reporting on this work, begin with the public record.",
+          "如果你准备报道这项工作，可以从公开记录开始。"
+        ],
+        [
+          "The release snapshot, source map, screenshots, films, repositories and contact are available in the evidence pack.",
+          "证据包里有发布快照、来源索引、截图、影片、仓库和联系方式。"
+        ],
+        [
+          "The lab stays open after the stream.",
+          "直播结束后实验室仍然开着。"
+        ],
+        [
+          "The work begins when someone enters with a question.",
+          "下一个带着问题走进来的人，就能接着做。"
+        ]
+      ],
+      "shots": [
+        {
+          "line": 0,
+          "image": "2-reception.jpg",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "slot": "58:00–59:15",
+      "name": "The record",
+      "headline": "Which status fits?",
+      "detail": "Proved   /   Refuted   /   Open   /   Withdrawn",
+      "kind": "card",
+      "picture_brief": [
+        "四张卡依次满屏：PROVED / REFUTED / OPEN / WITHDRAWN。",
+        "每张卡停 2 秒；最后四张并列。"
+      ],
+      "source_cue": "status cards",
+      "lines": [
+        [
+          "Every public result should have a status that means what it says.",
+          "每条公开结果都应该有准确的状态。"
+        ],
+        [
+          "Proved, when the exact claim has a checked proof.",
+          "已证明，指精确命题有经检查的证明。"
+        ],
+        [
+          "Refuted, when a valid witness breaks the exact claim.",
+          "已反驳，指一个合法反例推翻了精确命题。"
+        ],
+        [
+          "Open, when the work has not crossed the acceptance test.",
+          "开放，表示工作尚未达到验收标准。"
+        ],
+        [
+          "Withdrawn, when a published result no longer stands.",
+          "撤回，表示一条已经公开的结果需要收回。"
+        ],
+        [
+          "Corrections will not be hidden by replacing a file.",
+          "更正会留在历史里。"
+        ],
+        [
+          "Failed routes will not be edited into success.",
+          "失败路线会保持原样。"
+        ],
+        [
+          "And a large count will not be allowed to blur the difference between these states.",
+          "再大的数字也不能混淆这些状态。"
+        ],
+        [
+          "That is the commitment behind the interface.",
+          "这就是界面背后的承诺。"
+        ]
+      ]
+    },
+    {
+      "id": "close",
+      "slot": "59:15–60:00",
+      "name": "ChronoAI",
+      "headline": "The Lab Is Open.",
+      "detail": "live.trureturing.org",
+      "kind": "card",
+      "picture_brief": [
+        "镜头回到 Chrono Metaverse 大厅入口；数字 9 回到主屏，快速闪回 source、Lean、commit、2,364 与六层参与路径。",
+        "最终镜头退出会场，只留片名、邀请语、会场二维码和 live.trureturing.org 证据链接，停满 10 秒。"
+      ],
+      "source_cue": "opening callback + end card",
+      "lines": [
+        [
+          "Tonight, you saw one counterexample, thousands of resolved formal results, a problem that stayed open, and the system that keeps evidence attached.",
+          "今晚，你看到了一个反例、数千条有结论的形式化结果、一道依然开放的问题，以及把证据和结果放在一起的系统。"
+        ],
+        [
+          "One answer can impress.",
+          "一个答案能给人留下印象。"
+        ],
+        [
+          "A place that lets people join—and shows where every answer came from—can be trusted, challenged and improved.",
+          "一个让人参与、也让结论的来路看得见的地方，才能经得起信任、质疑和改进。"
+        ],
+        [
+          "The lab is open.",
+          "实验室开着。"
+        ],
+        [
+          "Bring a question.",
+          "带个问题来。"
+        ]
+      ]
+    }
+  ]
+}
