@@ -6,6 +6,9 @@ This document governs the hour after the audited 53.5-second growth opening. It 
 rejected V3 rehearsal narrative in `show.json`. It is a story specification, not permission to
 invent footage, product readiness or release-day research counts.
 
+Picture execution is governed by `VISUAL_LOGIC_V4.md`. If spoken narration and one-second visual
+comprehension conflict, simplify the narration and preserve the visual rule.
+
 ## The story in one sentence
 
 > We did not build an AI that is always right. We built a lab that can reject AI, remember why,
@@ -30,6 +33,10 @@ The packaging and attribution rules are recorded in `VIRAL_REFERENCE_NOTES.md`.
 The protagonist is one public question. The story follows that question through the lab:
 
 `question → candidate answer → challenge → rejection or verification → reusable method → public record`
+
+On screen, that journey always appears in the shorter five-beat grammar:
+
+`QUESTION → AI ANSWERS → BREAK IT → VERDICT → SAVE`
 
 The commercial products enter only when the research story creates a concrete need:
 

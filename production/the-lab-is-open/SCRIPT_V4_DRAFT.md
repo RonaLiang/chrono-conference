@@ -9,6 +9,16 @@ source, pinned commit and visual evidence are attached to the shot.
 
 Voice: one calm human narrator or a neutral off-screen voice. No host character.
 
+## Mandatory picture rule
+
+This script is not narration-led. Apply `VISUAL_LOGIC_V4.md` across the entire edit. Each module
+must complete the visible loop `QUESTION → AI ANSWERS → BREAK IT → VERDICT → SAVE`, introduce a new
+state every `3–8 s`, and pass the one-second comprehension test with audio muted. Narration supplies
+only evidence boundaries and causal transitions; cut any line that merely reads visible screen copy.
+
+Primary screen text stays within seven words. Every major state writes its verdict explicitly:
+`PROVED`, `REFUTED`, `REJECTED` or `OPEN`.
+
 ## 00:00–01:00 — The curve
 
 **[PICTURE]** Play the approved audited growth opening. Do not shorten the patient white-line build

@@ -12,6 +12,8 @@ silent holds, real-demo slots and the capture list required before picture lock.
 [`VIRAL_REFERENCE_NOTES.md`](VIRAL_REFERENCE_NOTES.md) records the current X conversation, the
 packaging mechanics being reused and the lines that must not imply endorsement or borrow another
 team's research credit.
+[`VISUAL_LOGIC_V4.md`](VISUAL_LOGIC_V4.md) is the mandatory picture grammar: every chapter must work
+as connected short-form loops and remain understandable with the audio muted.
 
 The V4 broadcast has no Donna, flowers, seat-count sequence, media Q&A or five-layer feature-list
 lecture. The existing `show.json` is the rejected V3 rehearsal and must not be treated as the
