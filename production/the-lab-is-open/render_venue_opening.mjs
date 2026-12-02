@@ -254,8 +254,8 @@ async function main() {
     '[1:v]scale=4356:2160,crop=3840:2160:258:0,setsar=1[room]',
     `[2:v]trim=duration=${SCREEN_SECONDS},setpts=PTS-STARTPTS,scale=3840:2160,format=rgba,` +
       'perspective=x0=704:y0=170:x1=2278:y1=502:x2=826:y2=2038:x3=2272:y3=1534:sense=destination[panel]',
-    '[room][panel]overlay=shortest=1[stage]',
-    `[2:v]trim=duration=${SCREEN_SECONDS},setpts=PTS-STARTPTS[chart0]`,
+    '[room][panel]overlay=shortest=1,fps=30,settb=AVTB,setpts=PTS-STARTPTS[stage]',
+    `[2:v]trim=duration=${SCREEN_SECONDS},fps=30,settb=AVTB,setpts=PTS-STARTPTS[chart0]`,
     `[stage][chart0]xfade=transition=fade:duration=0.65:offset=3.35,trim=duration=${SCREEN_SECONDS},setpts=PTS-STARTPTS[stagein]`,
     `[2:v]trim=start=${SCREEN_SECONDS},setpts=PTS-STARTPTS[chartrest]`,
     '[0:v]setpts=PTS-STARTPTS[flightv]',
