@@ -20,7 +20,7 @@ from urllib.parse import quote
 
 from . import config, evidence, figure, lean, model, paths, viz
 
-ENGINE_VERSION = "0.16.9"
+ENGINE_VERSION = "0.17.0"
 BUNDLE = "https://relay.fullyjustified.net/default_bundle_v33.tar"
 EPOCH = "946684800"  # 2000-01-01 UTC; never the current clock
 ID = re.compile(r"[A-Za-z][A-Za-z0-9:_-]*\Z")
@@ -577,10 +577,10 @@ def build_deck(site, book, deck, out):
     entry = {"kind": "academic", "langs": {}}
     for lang in data["editions"]:
         source = read_source(book, deck, lang, data)
-        if executable:
-            _compile_edition(site, book, deck, out, lang, data, lock, executable, source)
         target = out / deck / lang
         target.mkdir(parents=True, exist_ok=True)
+        if executable:
+            _compile_edition(site, book, deck, out, lang, data, lock, executable, source)
         title = data.get("title", {}).get(lang, deck)
         up = "" if lang == book.languages[0] else "../"
         if site.pdf_release_only:

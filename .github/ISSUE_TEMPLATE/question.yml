@@ -1,5 +1,6 @@
 name: 提出问题
 description: 需要理解用法、行为或设计选择。
+title: "docs: "
 labels: [question]
 body:
   - type: textarea

@@ -5,7 +5,7 @@ on:
   release:
     types: [published]
   workflow_run:
-    workflows: ["Release"]
+    workflows: ["Release", "Template release"]
     types: [completed]
   push:
     branches: ["dev"]
@@ -31,14 +31,9 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - name: Install the release verifier
-        shell: bash
-        run: |
-          set -euo pipefail
-          directory=$(mktemp -d "$RUNNER_TEMP/release-tool.XXXXXXXX")
-          curl --fail --silent --show-error --location "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.7-alpha.1/chrono-host-release-linux-x86_64" -o "$directory/chrono-host-release"
-          (cd "$directory" && echo "fb95ecfc5cbf9209a0aeabec84a0bb664159a99cf283c4ccd1bbaed547758c5f  chrono-host-release" | sha256sum --check --status)
-          chmod 755 "$directory/chrono-host-release"
-          echo "$directory" >> "$GITHUB_PATH"
+        uses: chrono-harness/chrono-harness-host-release@60cf65e4486e02c95835dfc3183f6e6ff406e07f
+        with:
+          add-to-path: 'true'
 
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         with:
@@ -56,14 +51,9 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - name: Install the release verifier
-        shell: bash
-        run: |
-          set -euo pipefail
-          directory=$(mktemp -d "$RUNNER_TEMP/release-tool.XXXXXXXX")
-          curl --fail --silent --show-error --location "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.7-alpha.1/chrono-host-release-linux-x86_64" -o "$directory/chrono-host-release"
-          (cd "$directory" && echo "fb95ecfc5cbf9209a0aeabec84a0bb664159a99cf283c4ccd1bbaed547758c5f  chrono-host-release" | sha256sum --check --status)
-          chmod 755 "$directory/chrono-host-release"
-          echo "$directory" >> "$GITHUB_PATH"
+        uses: chrono-harness/chrono-harness-host-release@60cf65e4486e02c95835dfc3183f6e6ff406e07f
+        with:
+          add-to-path: 'true'
 
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         with:

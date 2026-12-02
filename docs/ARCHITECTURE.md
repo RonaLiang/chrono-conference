@@ -295,7 +295,8 @@ store(unit), restore_local(unit), restore_remote(unit, repo), stored(), prune(un
 ## 6. 站点结构（`_site/`）
 
 ```
-index.html                 书库首页（双语切换，书卡片：封面、简介、在线阅读、下载、媒体计数）
+index.html                 书库首页或项目自定义首页
+library/index.html         配置自定义首页时生成的无语言前缀书目
 <lang>/index.html          指定界面语言的书库首页，例如 en/
 <lang>/<slug>/index.html   指定界面语言的书籍主页，例如 en/example-monograph/
 404.html                   自包含的 404 页
@@ -316,11 +317,27 @@ manifest.json              机器可读清单（schema trureturing-books.site.v1
 
 `manifest.json` 字段：`generated_at`、`site{title,languages,base_url,repo}`、`template{name,version}`、`trureturing{repo,commit,branch}`、`formalization_requests`（按 issue 汇总 DOI/源仓库、定位、书籍/结果及去重计数）、`books[{slug, version, code, title{lang}, editions[{lang,bcp47,primary,html}], landing, verified, open, declarations[], media{viz,films,slides}, files[{path,size,sha256,kind(pdf|epub|cover|slides-pdf),lang,variant}]}]`。设置 `SOURCE_DATE_EPOCH` 可使 `generated_at` 可复现。
 
-完整站点组装会把可选的 `static/` 文件按相对路径复制到 `_site/`，例如 `static/cinema/index.html` 发布为 `_site/cinema/index.html`。点号开头的文件和目录会跳过。指向 `static/` 之外的符号链接会报错。若 `static/` 的顶层名称与启用的书籍、语言目录或 `index.html`、`404.html`、`assets/`、`manifest.json`、`.nojekyll` 冲突，构建会报错。
+完整站点组装会把可选的 `static/` 文件按相对路径复制到 `_site/`，例如 `static/cinema/index.html` 发布为 `_site/cinema/index.html`。宿主也可以在 `site.toml` 中选择自己的文件或已安装模板层的文件。
+
+```toml
+[site]
+homepage = "pages/chrono/home.html"
+stylesheet = "project/site-theme.css"
+
+[site.mounts]
+project = "pages/chrono"
+"docs/guide" = "pages/guide"
+```
+
+`homepage` 是以仓库根目录为基准的 HTML 文件。它原样发布为 `index.html`，其中的链接和资源地址应相对于发布后的站点根目录，例如 `library/` 和 `project/site-theme.css`。无语言前缀的生成书目移到 `library/`，语言书目和书籍落地页仍使用各自原有路径。
+
+`site.mounts` 的键是发布目录，值是仓库中的源目录。构建保留目录内的相对布局，例如 `pages/guide/index.html` 发布为 `docs/guide/index.html`。`stylesheet` 是发布路径，指向挂载目录或 `static/` 提供的 CSS。例如，`static/site-theme.css` 对应 `stylesheet = "site-theme.css"`。生成的书目和书籍落地页在内置样式之后加载该 CSS。自定义 HTML 按自己的链接加载资源。
+
+配置路径使用正斜线分段。文件复制跳过点号开头的文件和目录。显式声明的源路径使用真实文件或目录，复制树中的符号链接只能指向同一源树中的可见内容。构建在清空输出前核对输入及冲突，包括大小写等价路径、挂载重叠、源与输出重叠，以及与书籍、语言目录、`index.html`、`404.html`、`assets/`、`manifest.json`、`.nojekyll` 和启用自定义首页后的 `library/` 冲突。媒体局部构建会刷新配置站点的自定义文件。移除或重命名发布路径后，用完整站点构建清理旧文件。
 
 站点品牌：`site.toml` 可选 `[site] logo = "TRURETURING//BOOKS"`；缺省时用英文站名生成 `FIRST//REST`。
 
-所有站内链接都是相对链接（站点挂在 `/<repo>/` 下）。`./tbook serve` 在同样的子路径下预览（`TBOOK_SERVE_HOST=0.0.0.0` 可供局域网访问）；`./tbook build site --book x` 只装配选定的书；`./tbook build viz|films [--book x]` 只重新发布（选定书的）这些部分，书库首页与 `manifest.json` 仍列出 `_site/` 中已有的全部书；被 `[books] hide` 隐藏的书的 `_site/<slug>/` 在每次站点构建时删除（完整构建本来就先清空 `_site/`），其他内容不动。媒体发布失败时，站点其余部分仍会写出，命令以非零退出。
+所有站内链接都是相对链接（站点挂在 `/<repo>/` 下）。`./tbook serve` 在同样的子路径下预览（`TBOOK_SERVE_HOST=0.0.0.0` 可供局域网访问）；`./tbook build site --book x` 只装配选定的书；`./tbook build viz|films [--book x]` 重新发布所选书籍的对应媒体，书目与 `manifest.json` 列出 `_site/` 中已有的全部书。每次站点构建都会移除被 `[books] hide` 隐藏的书籍产物。媒体发布失败时，站点其余部分仍会写出，命令以非零退出。
 
 mdBook 的 `<lang>/print.html` 不改写 iframe 的 `src` 与 video 的 `poster`；媒体块把相对本书的目标写在 `data-tr-src` / `data-tr-poster`，`site.publish_html` 据此修正。书库首页、书籍落地页、独立可视化、视频索引和幻灯片索引通过 localStorage 的 `tr-lang` 记住语言偏好。书库和书籍主页优先使用路径指定的语言，其次读取旧链接中的 `?lang=`，跳转时保留其他查询参数及锚点。双语媒体界面从 `?lang=` 读取指定语言。书籍正文由版本路径确定语言，双语书的正文会保存当前版本的语言，返回书籍首页的链接也会携带该语言。嵌入正文的可视化使用正文传入的语言，静帧捕获使用构建参数。
 
@@ -407,13 +424,13 @@ def generate(out_dir) -> Path
 | Python | ≥ 3.11 | 系统 / `actions/setup-python` |
 | Pandoc | 3.9（`pypandoc_binary==1.17`） | `requirements.txt` |
 | Typst | `typst==0.15.2`（Python 模块） | `requirements.txt` |
-| pikepdf / QPDF | `pikepdf==10.0.2` | `requirements.txt`；PDF 导出测试的结构与内容独立校验 |
-| epubcheck | 5.3.0（Python 包内含 jar，需 Java） | `requirements.txt` |
+| pikepdf / QPDF | `pikepdf==10.18.3` | `requirements.txt`；PDF 导出测试的结构与内容独立校验 |
+| epubcheck | 5.4.0（Python 包内含 jar，需 Java） | `requirements.txt` |
 | mdBook | 0.5.4 | CI 用 `taiki-e/install-action`；本地 `cargo install mdbook --version 0.5.4 --locked` |
 | Node | ≥ 22.12 | `package.json` |
-| KaTeX | 0.18.10 | `package.json` |
-| Slidev | 53.0.0 | `package.json` |
-| Playwright | `playwright-chromium@1.56.1` | `package.json`；本地可用 `PW_CHROMIUM_PATH` 指向已有 Chromium |
+| KaTeX | 0.19.1 | `package.json` |
+| Slidev | 53.2.1 | `package.json` |
+| Playwright | `playwright-chromium@1.65.1` | `package.json`；本地可用 `PW_CHROMIUM_PATH` 指向已有 Chromium |
 
 字体：网页用 Google Fonts（Chakra Petch、JetBrains Mono、Noto Sans SC，以及英文等非中日韩文字用的 Source Sans 3：令牌 `font.body-latin`。Noto Sans SC 把弯引号与撇号画成全角，中文需要这样，英文里却与词隔开，所以 mdBook、站点、视频页与可视化在语言不是中日韩时把 `--tr-font-body` 换成它；PDF 的英文正文本来用拉丁字体，EPUB 正文用阅读器的字体）；PDF 用系统字体加 `tools/fetch-fonts.sh` 拉取的 TTF（`.cache/fonts/`）；幻灯片与视频用 `@fontsource` 自托管。
 
@@ -425,4 +442,4 @@ TeX 词法分析器读取字面量命令，处理成对嵌套的必选、可选�
 
 纸面可视化静态图位于 `viz/<id>/fig-<card>.<lang>.paper.png`；`slides snapshots` 复用现有服务器、停帧、实验卡、字体与浏览器接口，在绘制前应用纸面配色。未知可视化或实验卡、缺失静态图都会使检查失败。`BookFigure` 先比较规范 SVG 与绘图脚本的输出，再通过 `figure.materialize(...,"paper",ground=True)` 和固定版本的 Typst 生成 PDF 图件，继续以现有绘图脚本为唯一图源。
 
-构建暂存目录为 `build/stage/<slug>/beamer/<deck>/<lang>/`。Tectonic 0.16.9 使用固定名称的听众版与备注版入口、固定的 v33 资源包、`SOURCE_DATE_EPOCH` 与确定性模式编译，不启用 shell escape。输出为 `build/slides/<slug>/<deck>-<lang>.pdf` 与 `…-notes.pdf`。现有的逐书幻灯片缓存涵盖学术稿源码、书模型、静态图、图件、令牌、代码、引擎、资源包、时间基准及外部主题和图片内容。构建清单为这些演示稿记录 `kind="academic"` 和 `notes_pdf`；站点复制两种 PDF 及各语言入口页，`manifest.json` 增加 `slides-notes-pdf` 条目，书籍 Release 也收集备注版 PDF。两种 PDF 来自同一份源码，正文总帧数不计附录。账本每帧最多列出十二条不同的引用结果，解析器按相同规则计数。配置还可声明机构、合作者和日期；两种主题都默认隐藏导航按钮，按需启用。纸面静态图按 4 倍像素比截取（3200 × 1800）；共享画布运行时允许这种带标签的印刷静态图使用 4 倍像素比，交互模式仍上限为 2 倍。
+构建暂存目录为 `build/stage/<slug>/beamer/<deck>/<lang>/`。Tectonic 0.17.0 使用固定名称的听众版与备注版入口、固定的 v33 资源包、`SOURCE_DATE_EPOCH` 与确定性模式编译，不启用 shell escape。输出为 `build/slides/<slug>/<deck>-<lang>.pdf` 与 `…-notes.pdf`。现有的逐书幻灯片缓存涵盖学术稿源码、书模型、静态图、图件、令牌、代码、引擎、资源包、时间基准及外部主题和图片内容。构建清单为这些演示稿记录 `kind="academic"` 和 `notes_pdf`；站点复制两种 PDF 及各语言入口页，`manifest.json` 增加 `slides-notes-pdf` 条目，书籍 Release 也收集备注版 PDF。两种 PDF 来自同一份源码，正文总帧数不计附录。账本每帧最多列出十二条不同的引用结果，解析器按相同规则计数。配置还可声明机构、合作者和日期；两种主题都默认隐藏导航按钮，按需启用。纸面静态图按 4 倍像素比截取（3200 × 1800）；共享画布运行时允许这种带标签的印刷静态图使用 4 倍像素比，交互模式仍上限为 2 倍。

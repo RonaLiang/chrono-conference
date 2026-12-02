@@ -1,7 +1,26 @@
 version: 2
+multi-ecosystem-groups:
+  browser-toolchain:
+    schedule:
+      interval: daily
+    commit-message:
+      prefix: build(deps)
 updates:
-  - directory: /
+  - commit-message:
+      prefix: ci(deps)
+    directories:
+      - /
+      - /.github/actions/**
     groups:
+      chrono-host-bootstrap:
+        patterns:
+        - chrono-harness/chrono-harness-host-bootstrap
+      chrono-pr:
+        patterns:
+        - chrono-harness/chrono-harness-pr
+      chrono-host-release:
+        patterns:
+        - chrono-harness/chrono-harness-host-release
       github-actions:
         patterns:
         - '*'
@@ -9,3 +28,22 @@ updates:
     schedule:
       interval: daily
     target-branch: dev
+  - package-ecosystem: npm
+    directory: /
+    patterns: ['*']
+    multi-ecosystem-group: browser-toolchain
+  - package-ecosystem: pip
+    directories:
+      - /
+      - /theme/film
+    schedule:
+      interval: daily
+    commit-message:
+      prefix: build(deps)
+    groups:
+      python:
+        patterns: ['*']
+  - package-ecosystem: docker
+    directory: /tools/container
+    patterns: ['*']
+    multi-ecosystem-group: browser-toolchain

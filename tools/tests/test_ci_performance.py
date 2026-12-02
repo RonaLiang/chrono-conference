@@ -451,12 +451,15 @@ class AffectedPlanTest(unittest.TestCase):
         metadata = head.read("template.toml").replace(
             'paths=["tools/"]',
             'paths=["tools/", "CONTRIBUTING.md", ".github/ISSUE_TEMPLATE/", '
-            '".github/pull_request_template.md"]\nexclude=[".github/ISSUE_TEMPLATE/local-"]')
+            '".chrono-harness/setup.sh", ".config/mise/conf.d/chrono-harness.toml", '
+            '".github/roadmap.cjs", ".github/pull_request_template.md"]\nexclude=[".github/ISSUE_TEMPLATE/local-"]')
         self.write("template.toml", metadata)
         new = planner.Tree(self.root, self.commit())
         for current, previous in ((new, old), (old, new), (new, head), (head, new)):
             with self.subTest(current=current.sha, previous=previous.sha):
-                result = planner.impact(current, previous, ["template.toml"], template=True)
+                paths = ["template.toml", ".chrono-harness/setup.sh", ".config/mise/conf.d/chrono-harness.toml",
+                         ".github/roadmap.cjs", ".github/workflows/check.yml", ".github/dependabot.yml"]
+                result = planner.impact(current, previous, paths, template=True)
                 for key in ("suites", "films", "slides", "exports", "books", "browser_tests"):
                     self.assertEqual(result[key], [], key)
                 self.assertTrue(result["checks"]["manifest"])
@@ -1303,11 +1306,11 @@ class AffectedPlanTest(unittest.TestCase):
         self.assertTrue(result["tasks"]["build"])
 
     def test_example_fixtures_select_unit_even_when_hidden(self):
-        self.write("books/example-demo/book.toml", '[book]\ntitle="fixture"\n')
+        self.write("books/example-monograph/book.toml", '[book]\ntitle="fixture"\n')
         self.write("site.toml", '[books]\nhide=["example-*"]\n')
         self.commit()
         tree = planner.Tree(self.root, "HEAD")
-        result = planner.impact(tree, tree, ["books/example-demo/book.toml"], template=True)
+        result = planner.impact(tree, tree, ["books/example-monograph/book.toml"], template=True)
         self.assertTrue(result["checks"]["unit"])
         self.assertTrue(result["checks"]["compat"])
         self.assertEqual(result["suites"], [])
@@ -1672,6 +1675,21 @@ class ReleaseFilmShardTest(unittest.TestCase):
 
 
 class DeploymentCoverageTest(unittest.TestCase):
+    def test_first_publication_selects_the_root_tree(self):
+        sha = "a" * 40
+        entries = b"100644 blob " + b"b" * 40 + b"\tstatic/cover.png\0"
+        commands = {("rev-parse", "--verify", "HEAD^{commit}"): sha.encode(),
+                    ("ls-tree", "-r", "-z", sha): entries}
+        with mock.patch.object(planner, "git", side_effect=lambda root, *args: commands[args]):
+            result = planner.plan(Path("."), event="push", payload={"before": "0" * 40},
+                                  repo="owner/books", branch="main", ref="refs/heads/main",
+                                  workflow="pages", pages_live_sha="", get_baseline=lambda *_: None)
+        self.assertTrue(result["site"])
+        coverage = result["coverage"]["pages"]
+        self.assertEqual(coverage["paths"], ["static/cover.png"])
+        self.assertIsNone(coverage["comparison"])
+        self.assertIsNone(coverage["inherited"])
+
     def test_pages_coverage_reuses_the_scheduler_deployment(self):
         sha = "a" * 40
         run = dict(id=7, head_sha=sha, workflow_id=3, head_repository={"full_name": "owner/books"},

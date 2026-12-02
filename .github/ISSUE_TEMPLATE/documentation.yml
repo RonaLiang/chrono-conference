@@ -1,5 +1,6 @@
 name: 改进文档
 description: 修正或补充指南、示例和参考资料。
+title: "docs: "
 labels: [documentation]
 body:
   - type: textarea
