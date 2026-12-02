@@ -15,13 +15,15 @@ import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
-const DURATION = 53;
-const PIVOT_SECOND = 30;
-const FINAL_SECOND = 42;
+const DURATION = 53.5;
+const PIVOT_SECOND = 35.37;
+const FINAL_SECOND = 43.72;
+const Y_MAX = 350;
 
 function parseArgs(argv) {
   const args = {
     data: path.join(ROOT, 'creative/the-lab-is-open/opening-data-lock.json'),
+    reference: path.join(ROOT, 'creative/the-lab-is-open/atareh-reference-lock.json'),
     out: path.join(ROOT, 'build/launch-review/The-Lab-Is-Open-Growth-Opening.mp4'),
     keyframes: path.join(ROOT, 'build/launch-review/keyframes'),
     manifest: path.join(ROOT, 'build/launch-review/render-manifest.json'),
@@ -34,6 +36,7 @@ function parseArgs(argv) {
     const arg = argv[i];
     if (arg === '--validate-only') args.validateOnly = true;
     else if (arg === '--data') args.data = path.resolve(argv[++i]);
+    else if (arg === '--reference') args.reference = path.resolve(argv[++i]);
     else if (arg === '--out') args.out = path.resolve(argv[++i]);
     else if (arg === '--keyframes') args.keyframes = path.resolve(argv[++i]);
     else if (arg === '--manifest') args.manifest = path.resolve(argv[++i]);
@@ -46,6 +49,26 @@ function parseArgs(argv) {
   if (!Number.isInteger(args.height) || args.height < 360) throw new Error('Invalid height');
   if (!Number.isInteger(args.fps) || args.fps < 1 || args.fps > 60) throw new Error('Invalid fps');
   return args;
+}
+
+function validateReference(reference) {
+  if (reference.schema !== 'atareh-growth-video-reference.v1') throw new Error('Unexpected reference schema');
+  if (!Array.isArray(reference.samples) || reference.samples.length !== 14) throw new Error('Incomplete reference lock');
+  let previousSecond = -Infinity;
+  let previousYear = -Infinity;
+  let previousTotal = -Infinity;
+  for (const point of reference.samples) {
+    if (!(point.screen_second > previousSecond)) throw new Error('Reference sample times are not strictly increasing');
+    if (point.year < previousYear || point.total < previousTotal) throw new Error('Reference series is not cumulative');
+    previousSecond = point.screen_second;
+    previousYear = point.year;
+    previousTotal = point.total;
+  }
+  const final = reference.samples.at(-1);
+  if (final.screen_second !== FINAL_SECOND || final.year !== 2026 || final.total !== 333) {
+    throw new Error('Reference final checkpoint changed');
+  }
+  if (DURATION - FINAL_SECOND < 9.5) throw new Error('Reference final hold is too short');
 }
 
 function validateData(data) {
@@ -116,7 +139,7 @@ function drawTrackingText(ctx, text, x, y, tracking) {
   }
 }
 
-function makeModel(data) {
+function makeBlueModel(data) {
   const points = data.series.map(point => ({ ...point, ms: Date.parse(point.captured_at_utc) }));
   const firstMs = points[0].ms;
   const lastMs = points.at(-1).ms;
@@ -127,17 +150,17 @@ function makeModel(data) {
   };
   const schedule = [
     [0, firstMs],
-    [PIVOT_SECOND, findTotal(28)],
-    [31, findTotal(40)],
-    [32, findTotal(56)],
-    [33, findTotal(68)],
-    [35, findTotal(103)],
-    [36, findTotal(108)],
-    [37, findTotal(120)],
-    [38, findTotal(134)],
-    [39, findTotal(149)],
-    [40.2, findTotal(175)],
-    [41.2, findTotal(188)],
+    [30.07, findTotal(28)],
+    [31.20, findTotal(40)],
+    [32.20, findTotal(56)],
+    [33.25, findTotal(68)],
+    [35.37, findTotal(103)],
+    [36.00, findTotal(108)],
+    [36.83, findTotal(120)],
+    [38.42, findTotal(134)],
+    [39.20, findTotal(149)],
+    [40.01, findTotal(175)],
+    [41.60, findTotal(188)],
     [FINAL_SECOND, lastMs],
   ];
 
@@ -169,8 +192,9 @@ function makeModel(data) {
     return { total: lerp(a.total, b.total, u), ms };
   }
 
-  const expected = [[0, 0], [30, 28], [31, 40], [32, 56], [33, 68], [35, 103], [36, 108],
-    [37, 120], [38, 134], [39, 149], [40.2, 175], [41.2, 188], [42, 191], [52.9, 191]];
+  const expected = [[0, 0], [30.07, 28], [31.20, 40], [32.20, 56], [33.25, 68], [35.37, 103],
+    [36.00, 108], [36.83, 120], [38.42, 134], [39.20, 149], [40.01, 175], [41.60, 188],
+    [43.72, 191], [53.4, 191]];
   for (const [second, total] of expected) {
     if (Math.round(sampleAt(dataTimeAt(second)).total) !== total) throw new Error(`Timing marker failed at ${second}s`);
   }
@@ -178,41 +202,129 @@ function makeModel(data) {
   return { points, firstMs, lastMs, schedule, dataTimeAt, screenTimeAt, sampleAt };
 }
 
-function yMaximum(value) {
-  if (value <= 8) return 10;
-  if (value <= 20) return 25;
-  if (value <= 42) return 50;
-  if (value <= 65) return 75;
-  if (value <= 110) return 125;
-  if (value <= 150) return 175;
-  return 200;
+function makeReferenceModel(reference) {
+  const points = reference.samples.map(point => ({ ...point }));
+
+  function sampleAt(second) {
+    if (second <= points[0].screen_second) return { ...points[0] };
+    if (second >= FINAL_SECOND) return { ...points.at(-1) };
+    const right = points.findIndex(point => point.screen_second >= second);
+    const a = points[right - 1];
+    const b = points[right];
+    const u = (second - a.screen_second) / (b.screen_second - a.screen_second);
+    return {
+      screen_second: second,
+      year: lerp(a.year, b.year, u),
+      total: lerp(a.total, b.total, u),
+    };
+  }
+
+  function visibleAt(second) {
+    const visible = points.filter(point => point.screen_second <= second);
+    const sample = sampleAt(second);
+    const last = visible.at(-1);
+    if (!last || last.screen_second !== sample.screen_second) visible.push(sample);
+    return visible;
+  }
+
+  function eventAt(second) {
+    return points.filter(point => point.event && point.screen_second <= second).at(-1)?.event || '';
+  }
+
+  for (const point of points) {
+    const sample = sampleAt(point.screen_second);
+    if (Math.round(sample.year) !== point.year || Math.round(sample.total) !== point.total) {
+      throw new Error(`Reference timing marker failed at ${point.screen_second}s`);
+    }
+  }
+  return { points, sampleAt, visibleAt, eventAt };
 }
 
-function makeFrameRenderer(data, width, height) {
+function makeFrameRenderer(data, reference, width, height) {
   registerFonts();
-  const model = makeModel(data);
+  const blueModel = makeBlueModel(data);
+  const referenceModel = makeReferenceModel(reference);
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext('2d');
   const sx = width / 1920;
   const sy = height / 1080;
   const S = Math.min(sx, sy);
   const font = (size, family = 'Chrono Sans') => `${Math.round(size * S)}px "${family}"`;
-  const chart = { left: 150 * sx, top: 240 * sy, right: 1390 * sx, bottom: 875 * sy };
-  const cyan = [83, 228, 255];
-  const amber = [255, 177, 74];
+  const chart = { left: 125 * sx, top: 250 * sy, right: 1385 * sx, bottom: 860 * sy };
+  const WHITE = '#f4f7f9';
+  const BLUE = '#42a5ff';
+  const xForReferenceYear = year => lerp(chart.left, chart.right, (year - 1880) / (2026 - 1880));
+  const xForBlueTime = ms => lerp(chart.left, chart.right, (ms - blueModel.firstMs) / (blueModel.lastMs - blueModel.firstMs));
+  const yFor = value => lerp(chart.bottom, chart.top, value / Y_MAX);
 
-  const xFor = ms => lerp(chart.left, chart.right, (ms - model.firstMs) / (model.lastMs - model.firstMs));
+  function fillArea(points, xFor, color) {
+    if (!points.length) return;
+    const area = ctx.createLinearGradient(0, chart.top, 0, chart.bottom);
+    area.addColorStop(0, color);
+    area.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.beginPath();
+    ctx.moveTo(xFor(points[0]), chart.bottom);
+    for (const point of points) ctx.lineTo(xFor(point), yFor(point.total));
+    ctx.lineTo(xFor(points.at(-1)), chart.bottom);
+    ctx.closePath();
+    ctx.fillStyle = area;
+    ctx.fill();
+  }
+
+  function strokeSeries(points, xFor, color, lineWidth, shadowBlur) {
+    if (!points.length) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth * S;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.shadowColor = color;
+    ctx.shadowBlur = shadowBlur * S;
+    ctx.beginPath();
+    points.forEach((point, index) => {
+      const x = xFor(point);
+      const y = yFor(point.total);
+      if (index === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawEndpoint(point, xFor, color, radius, glow) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(xFor(point), yFor(point.total), radius * S, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = glow * S;
+    ctx.fill();
+    ctx.restore();
+  }
 
   function drawFrame(second) {
     const frozen = second >= FINAL_SECOND;
     const displaySecond = frozen ? FINAL_SECOND : Math.max(0, second);
-    const cutoffMs = model.dataTimeAt(displaySecond);
-    const sample = model.sampleAt(cutoffMs);
-    const counter = frozen ? data.current.total : Math.round(sample.total);
-    const warm = clamp((displaySecond - PIVOT_SECOND) / (FINAL_SECOND - PIVOT_SECOND));
-    const accent = mixRgb(cyan, amber, warm);
-    const yMax = frozen ? 200 : yMaximum(sample.total);
-    const yFor = value => lerp(chart.bottom, chart.top, value / yMax);
+    const referenceSample = referenceModel.sampleAt(displaySecond);
+    const referenceVisible = referenceModel.visibleAt(displaySecond);
+    const cutoffMs = blueModel.dataTimeAt(displaySecond);
+    const blueSample = blueModel.sampleAt(cutoffMs);
+    const referenceCounter = Math.round(referenceSample.total);
+    const blueCounter = frozen ? data.current.total : Math.round(blueSample.total);
+    const year = Math.round(referenceSample.year);
+    const blueReveal = lerp(0.30, 1, clamp((displaySecond - 30.07) / (PIVOT_SECOND - 30.07)));
+
+    const blueVisible = [];
+    for (let i = 0; i < blueModel.points.length; i += 1) {
+      const point = blueModel.points[i];
+      if (point.ms <= cutoffMs) blueVisible.push(point);
+      else {
+        const previous = blueModel.points[i - 1];
+        if (previous && cutoffMs > previous.ms) blueVisible.push({ ms: cutoffMs, total: blueSample.total });
+        break;
+      }
+    }
+    if (!blueVisible.length) blueVisible.push({ ms: blueModel.firstMs, total: 0 });
 
     ctx.clearRect(0, 0, width, height);
     const background = ctx.createRadialGradient(1050 * sx, 420 * sy, 80 * S, 1050 * sx, 420 * sy, 1100 * S);
@@ -223,11 +335,22 @@ function makeFrameRenderer(data, width, height) {
     ctx.fillRect(0, 0, width, height);
 
     ctx.fillStyle = '#eef6f8';
-    ctx.font = font(44, 'Chrono Sans Bold');
-    drawTrackingText(ctx, 'OPEN PROBLEMS RESOLVED', 150 * sx, 102 * sy, 2.5 * S);
-    ctx.fillStyle = '#75848d';
-    ctx.font = font(17, 'Chrono Mono');
-    drawTrackingText(ctx, 'RECORDED IN THE TRURETURING PUBLIC LIBRARY', 152 * sx, 144 * sy, 2.1 * S);
+    ctx.font = font(40, 'Chrono Sans Bold');
+    drawTrackingText(ctx, 'OPEN PROBLEMS IN MATH — TWO PUBLIC RECORDS', 125 * sx, 94 * sy, 2.1 * S);
+    ctx.font = font(15, 'Chrono Mono Bold');
+    ctx.fillStyle = WHITE;
+    ctx.fillRect(128 * sx, 132 * sy, 48 * sx, 3 * sy);
+    ctx.fillText('REFERENCE CHART', 190 * sx, 139 * sy);
+    ctx.fillStyle = BLUE;
+    ctx.fillRect(410 * sx, 132 * sy, 48 * sx, 3 * sy);
+    ctx.fillText('TRUERETURING PUBLIC LIBRARY', 472 * sx, 139 * sy);
+
+    const eventLabel = referenceModel.eventAt(displaySecond);
+    if (eventLabel) {
+      ctx.fillStyle = '#9aa6ad';
+      ctx.font = font(15, 'Chrono Mono');
+      ctx.fillText(eventLabel.toUpperCase(), 128 * sx, 211 * sy);
+    }
 
     ctx.strokeStyle = 'rgba(149, 169, 178, 0.14)';
     ctx.lineWidth = Math.max(1, S);
@@ -236,7 +359,7 @@ function makeFrameRenderer(data, width, height) {
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     for (let i = 0; i <= 5; i += 1) {
-      const value = Math.round((yMax * i) / 5);
+      const value = Math.round((Y_MAX * i) / 5);
       const y = yFor(value);
       ctx.beginPath();
       ctx.moveTo(chart.left, y);
@@ -245,110 +368,88 @@ function makeFrameRenderer(data, width, height) {
       ctx.fillText(String(value), chart.left - 22 * sx, y);
     }
 
-    const ticks = [
-      ['SEP 01', model.firstMs],
-      ['OCT 01', Date.UTC(2026, 9, 1)],
-      ['NOV 01', Date.UTC(2026, 10, 1)],
-      ['NOV 29', model.lastMs],
-    ];
+    const ticks = [1880, 1920, 1960, 2000, 2026];
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    for (const [label, ms] of ticks) {
-      const x = xFor(ms);
+    for (const tick of ticks) {
+      const x = xForReferenceYear(tick);
       ctx.beginPath();
       ctx.moveTo(x, chart.top);
       ctx.lineTo(x, chart.bottom);
       ctx.stroke();
-      ctx.fillText(label, x, chart.bottom + 20 * sy);
+      ctx.fillText(String(tick), x, chart.bottom + 18 * sy);
     }
 
-    const visible = [];
-    for (let i = 0; i < model.points.length; i += 1) {
-      const point = model.points[i];
-      if (point.ms <= cutoffMs) visible.push(point);
-      else {
-        const previous = model.points[i - 1];
-        if (previous && cutoffMs > previous.ms) visible.push({ ms: cutoffMs, total: sample.total });
-        break;
-      }
-    }
-    if (!visible.length) visible.push({ ms: model.firstMs, total: 0 });
+    ctx.fillStyle = BLUE;
+    ctx.font = font(13, 'Chrono Mono');
+    ctx.textAlign = 'left';
+    ctx.fillText('BLUE TIMELINE NORMALIZED: SEP 01 → NOV 29, 2026', chart.left, chart.bottom + 52 * sy);
 
-    const area = ctx.createLinearGradient(0, chart.top, 0, chart.bottom);
-    area.addColorStop(0, warm > 0.65 ? 'rgba(255, 177, 74, 0.20)' : 'rgba(83, 228, 255, 0.18)');
-    area.addColorStop(1, 'rgba(20, 30, 38, 0)');
-    ctx.beginPath();
-    ctx.moveTo(xFor(visible[0].ms), chart.bottom);
-    for (const point of visible) ctx.lineTo(xFor(point.ms), yFor(point.total));
-    ctx.lineTo(xFor(visible.at(-1).ms), chart.bottom);
-    ctx.closePath();
-    ctx.fillStyle = area;
-    ctx.fill();
+    fillArea(referenceVisible, point => xForReferenceYear(point.year), 'rgba(244, 247, 249, 0.09)');
+    strokeSeries(referenceVisible, point => xForReferenceYear(point.year), WHITE, 4, 12);
+    drawEndpoint(referenceVisible.at(-1), point => xForReferenceYear(point.year), WHITE, 6, 18);
 
     ctx.save();
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = 4 * S;
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    ctx.shadowColor = accent;
-    ctx.shadowBlur = 18 * S;
-    ctx.beginPath();
-    visible.forEach((point, index) => {
-      const x = xFor(point.ms);
-      const y = yFor(point.total);
-      if (index === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
+    ctx.globalAlpha = blueReveal;
+    fillArea(blueVisible, point => xForBlueTime(point.ms), 'rgba(66, 165, 255, 0.06)');
+    strokeSeries(blueVisible, point => xForBlueTime(point.ms), BLUE, 5, 24);
+    drawEndpoint(blueVisible.at(-1), point => xForBlueTime(point.ms), BLUE, 7, 26);
     ctx.restore();
-
-    const end = visible.at(-1);
-    const endX = xFor(end.ms);
-    const endY = yFor(end.total);
-    ctx.beginPath();
-    ctx.arc(endX, endY, 7 * S, 0, Math.PI * 2);
-    ctx.fillStyle = accent;
-    ctx.shadowColor = accent;
-    ctx.shadowBlur = 22 * S;
-    ctx.fill();
-    ctx.shadowBlur = 0;
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#82919a';
-    ctx.font = font(16, 'Chrono Mono Bold');
-    drawTrackingText(ctx, frozen ? 'FINAL PUBLIC SNAPSHOT' : 'CUMULATIVE RECORD', 1470 * sx, 278 * sy, 1.8 * S);
-    ctx.fillStyle = accent;
-    // Keep the live counter comfortably inside the right-hand panel at every
-    // value. The larger final lock-up is intentionally reserved for the hold.
-    ctx.font = font(frozen ? 188 : 132, 'Chrono Mono Bold');
-    ctx.fillText(String(counter), 1455 * sx, 485 * sy);
-    ctx.fillStyle = '#dce7ea';
-    ctx.font = font(20, 'Chrono Mono');
-    drawTrackingText(ctx, formatDate(cutoffMs), 1462 * sx, 532 * sy, 1.2 * S);
+    ctx.font = font(14, 'Chrono Mono Bold');
+    drawTrackingText(ctx, 'YEAR', 1460 * sx, 254 * sy, 1.5 * S);
+    ctx.fillStyle = '#eef6f8';
+    ctx.font = font(70, 'Chrono Mono Bold');
+    ctx.fillText(String(year), 1450 * sx, 338 * sy);
+
+    ctx.fillStyle = '#82919a';
+    ctx.font = font(14, 'Chrono Mono Bold');
+    drawTrackingText(ctx, 'REFERENCE', 1460 * sx, 404 * sy, 1.2 * S);
+    ctx.fillStyle = WHITE;
+    ctx.font = font(frozen ? 112 : 94, 'Chrono Mono Bold');
+    ctx.fillText(String(referenceCounter), 1448 * sx, 510 * sy);
+    if (frozen) {
+      ctx.fillStyle = '#c7d0d5';
+      ctx.font = font(18, 'Chrono Sans Bold');
+      ctx.fillText(reference.final_callout, 1460 * sx, 548 * sy);
+    }
+
+    ctx.save();
+    ctx.globalAlpha = blueReveal;
+    ctx.fillStyle = BLUE;
+    ctx.font = font(14, 'Chrono Mono Bold');
+    drawTrackingText(ctx, 'TRUERETURING', 1460 * sx, 628 * sy, 1.2 * S);
+    ctx.font = font(frozen ? 112 : 94, 'Chrono Mono Bold');
+    ctx.fillText(String(blueCounter), 1448 * sx, 736 * sy);
+    ctx.restore();
 
     if (frozen) {
-      ctx.fillStyle = '#ffb14a';
-      ctx.font = font(26, 'Chrono Sans Bold');
-      ctx.fillText('+191 RECORDED', 1460 * sx, 650 * sy);
-      ctx.fillStyle = '#eef6f8';
-      ctx.font = font(27, 'Chrono Sans Bold');
-      ctx.fillText('IN UNDER 89 DAYS', 1460 * sx, 694 * sy);
-      ctx.fillStyle = '#9eacb3';
-      ctx.font = font(18, 'Chrono Mono Bold');
-      ctx.fillText('155 PROVED  ·  36 REFUTED', 1460 * sx, 756 * sy);
+      ctx.fillStyle = BLUE;
+      ctx.font = font(18, 'Chrono Sans Bold');
+      ctx.fillText('PUBLIC LIBRARY · 88.74 DAYS', 1460 * sx, 774 * sy);
+      ctx.fillStyle = '#a7b4bb';
+      ctx.font = font(16, 'Chrono Mono Bold');
+      ctx.fillText('155 PROVED · 36 REFUTED', 1460 * sx, 816 * sy);
+    } else {
+      ctx.fillStyle = '#6f7e87';
+      ctx.font = font(14, 'Chrono Mono');
+      ctx.fillText(formatDate(cutoffMs), 1460 * sx, 774 * sy);
     }
 
     ctx.fillStyle = '#58666f';
-    ctx.font = font(13, 'Chrono Sans');
-    ctx.fillText('Snapshot dates record publication, not research completion.', 150 * sx, 1010 * sy);
+    ctx.font = font(12, 'Chrono Sans');
+    ctx.fillText('WHITE: REFERENCE VIDEO · BLUE: TRUERETURING PUBLIC-LIBRARY SNAPSHOTS · INDEPENDENT TIME SCALES AND INCLUSION RULES.', 125 * sx, 997 * sy);
+    ctx.fillText('Blue snapshot dates record public-library appearance, not research completion.', 125 * sx, 1023 * sy);
     ctx.textAlign = 'right';
-    ctx.font = font(13, 'Chrono Mono');
-    ctx.fillText(`SOURCE COMMIT ${data.source.source_commit.slice(0, 12)}`, 1775 * sx, 1010 * sy);
+    ctx.font = font(12, 'Chrono Mono');
+    ctx.fillText(`SOURCE COMMIT ${data.source.source_commit.slice(0, 12)}`, 1790 * sx, 1023 * sy);
     return canvas;
   }
 
-  return { drawFrame, model };
+  return { drawFrame, model: blueModel, referenceModel };
 }
 
 function encodeWav(samples, sampleRate) {
@@ -410,7 +511,7 @@ function synthesizeAudio(model) {
   return { buffer: encodeWav(samples, sampleRate), sampleRate };
 }
 
-async function renderVideo(args, data, renderer) {
+async function renderVideo(args, data, reference, renderer) {
   await mkdir(path.dirname(args.out), { recursive: true });
   await mkdir(args.keyframes, { recursive: true });
   const audioPath = path.join(path.dirname(args.out), 'growth-opening-audio.wav');
@@ -418,14 +519,14 @@ async function renderVideo(args, data, renderer) {
   await writeFile(audioPath, audio.buffer);
 
   const keyframeHashes = {};
-  for (const second of [0, 30, 42, 52]) {
+  for (const second of [0, 30, 35.37, 40.01, 41.60, 43.72, 53]) {
     const png = renderer.drawFrame(second).toBuffer('image/png');
-    const name = `frame-${String(second).padStart(2, '0')}s.png`;
+    const name = `frame-${String(second).replace('.', 'p').padStart(2, '0')}s.png`;
     await writeFile(path.join(args.keyframes, name), png);
     keyframeHashes[name] = createHash('sha256').update(png).digest('hex');
   }
-  if (keyframeHashes['frame-42s.png'] !== keyframeHashes['frame-52s.png']) {
-    throw new Error('The required final eleven-second hold is not visually frozen');
+  if (keyframeHashes['frame-43p72s.png'] !== keyframeHashes['frame-53s.png']) {
+    throw new Error('The required final hold is not visually frozen');
   }
 
   const ffmpeg = spawn(process.env.FFMPEG || 'ffmpeg', [
@@ -460,8 +561,16 @@ async function renderVideo(args, data, renderer) {
     height: args.height,
     audio_sample_rate: audio.sampleRate,
     final_hold_seconds: DURATION - FINAL_SECOND,
-    final_hold_frame_sha256: keyframeHashes['frame-42s.png'],
-    source: data.source,
+    final_hold_frame_sha256: keyframeHashes['frame-43p72s.png'],
+    sources: {
+      trureturing: data.source,
+      reference_video: {
+        url: reference.source_url,
+        duration_seconds: reference.duration_seconds,
+        scope_label: reference.scope_label,
+      },
+    },
+    different_time_bases: true,
     current: data.current,
     keyframes: keyframeHashes,
   };
@@ -472,11 +581,14 @@ async function renderVideo(args, data, renderer) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const data = JSON.parse(await readFile(args.data, 'utf8'));
+  const reference = JSON.parse(await readFile(args.reference, 'utf8'));
   const audit = validateData(data);
+  validateReference(reference);
   console.log(`Data valid: ${data.current.total} = ${data.current.proved} proved + ${data.current.refuted} refuted; ${audit.elapsed.toFixed(2)} days`);
-  const renderer = makeFrameRenderer(data, args.width, args.height);
+  console.log(`Reference valid: ${reference.samples.length} checkpoints; final ${reference.samples.at(-1).total} at ${FINAL_SECOND}s`);
+  const renderer = makeFrameRenderer(data, reference, args.width, args.height);
   if (args.validateOnly) return;
-  await renderVideo(args, data, renderer);
+  await renderVideo(args, data, reference, renderer);
 }
 
 await main();

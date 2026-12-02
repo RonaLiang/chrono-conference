@@ -2,10 +2,10 @@
 
 ## Current 53-second growth opening
 
-`render_growth_opening.mjs` is the isolated renderer for the approved opening. It reads only
-`creative/the-lab-is-open/opening-data-lock.json`; it does not read the rehearsal show, old scenes,
+`render_growth_opening.mjs` is the isolated renderer for the approved opening. It reads the locked
+TrueTuring series and the separately locked atareh reference checkpoints; it does not read the rehearsal show, old scenes,
 product plates, venue images or TTS assets. The workflow **The Lab Is Open – growth opening** renders
-a 1920 × 1080, 30 fps, 53-second MP4 and attaches the film, four review frames and its audit files.
+a 1920 × 1080, 30 fps, 53.5-second MP4 and attaches the film, review frames and its audit files.
 
 ```sh
 npm ci --prefix production/the-lab-is-open --ignore-scripts
@@ -13,8 +13,8 @@ node production/the-lab-is-open/render_growth_opening.mjs --validate-only
 node production/the-lab-is-open/render_growth_opening.mjs
 ```
 
-The chart grows from 0 to 28 during the first 30 seconds, accelerates to 191 by 00:42 and remains
-visually frozen for the final eleven seconds. Audio is generated programmatically; there is no
+The fixed `0–350` chart reproduces the white 333-result reference rhythm and overlays a blue
+TrueTuring public-library series that reaches 191 by 00:43.72. Both remain visually frozen through 00:53.50. Audio is generated programmatically; there is no
 voiceover or copyrighted music.
 
 ## Rejected V3 rehearsal

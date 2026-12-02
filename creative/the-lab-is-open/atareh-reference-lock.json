@@ -1,0 +1,25 @@
+{
+  "schema": "atareh-growth-video-reference.v1",
+  "source_url": "https://x.com/atareh/status/2126299772961374418",
+  "quoted_by_url": "https://x.com/elonmusk/status/2126490784296034466",
+  "duration_seconds": 53.522,
+  "scope_label": "REFERENCE CHART — OPEN PROBLEMS IN MATH SOLVED SINCE 1880",
+  "method_note": "Key visual checkpoints transcribed from the public reference video. This is a separate dataset with separate inclusion rules from the TrueTuring public library.",
+  "samples": [
+    {"screen_second": 0.00, "year": 1880, "total": 0},
+    {"screen_second": 1.06, "year": 1897, "total": 2},
+    {"screen_second": 4.11, "year": 1954, "total": 13},
+    {"screen_second": 9.27, "year": 1980, "total": 32},
+    {"screen_second": 14.57, "year": 1996, "total": 52},
+    {"screen_second": 19.74, "year": 2006, "total": 72},
+    {"screen_second": 24.91, "year": 2015, "total": 85},
+    {"screen_second": 30.07, "year": 2022, "total": 114},
+    {"screen_second": 33.25, "year": 2024, "total": 119, "event": "Geometric Langlands conjecture"},
+    {"screen_second": 35.37, "year": 2025, "total": 119},
+    {"screen_second": 36.83, "year": 2025, "total": 184, "event": "Kakeya conjecture in three dimensions"},
+    {"screen_second": 40.01, "year": 2026, "total": 268, "event": "Erdos unit-distance conjecture disproved"},
+    {"screen_second": 41.60, "year": 2026, "total": 315, "event": "3SUM and APSP hypotheses refuted"},
+    {"screen_second": 43.72, "year": 2026, "total": 333, "event": "Matrix-multiplication exponent result"}
+  ],
+  "final_callout": "+149 IN 2026"
+}
