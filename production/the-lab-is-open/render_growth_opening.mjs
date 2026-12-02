@@ -611,7 +611,7 @@ async function main() {
   const reference = JSON.parse(await readFile(args.reference, 'utf8'));
   const audit = validateData(data);
   validateReference(reference);
-  console.log(`Data valid: ${data.current.total} = ${data.current.proved} proved + ${data.current.refuted} refuted; ${audit.elapsed.toFixed(2)} days`);
+  console.log(`Data valid: ${data.current.total} = ${data.current.proved} proved + ${data.current.refuted} refuted; first recorded ${audit.firstRecordedAt}; release locked ${audit.releaseLockedAt}`);
   console.log(`Reference valid: ${reference.samples.length} checkpoints; final ${reference.samples.at(-1).total} at ${FINAL_SECOND}s`);
   const renderer = makeFrameRenderer(data, reference, args.width, args.height);
   if (args.validateOnly) return;
