@@ -7,6 +7,12 @@ audited growth opening, then follows one public question through candidate answe
 verification, reusable skills and a public record. NyxID, NyxBot, Ornn and the heca preview enter
 only when that research journey creates a concrete need.
 
+[`SCRIPT_V4_DRAFT.md`](SCRIPT_V4_DRAFT.md) is the first word-for-word production pass, including
+silent holds, real-demo slots and the capture list required before picture lock.
+[`VIRAL_REFERENCE_NOTES.md`](VIRAL_REFERENCE_NOTES.md) records the current X conversation, the
+packaging mechanics being reused and the lines that must not imply endorsement or borrow another
+team's research credit.
+
 The V4 broadcast has no Donna, flowers, seat-count sequence, media Q&A or five-layer feature-list
 lecture. The existing `show.json` is the rejected V3 rehearsal and must not be treated as the
 approved one-hour script. It remains in the branch only as a source record until the V4 spoken

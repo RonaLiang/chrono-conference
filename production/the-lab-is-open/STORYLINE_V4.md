@@ -19,6 +19,12 @@ The audience should leave able to repeat one idea:
 
 > AI makes attempts cheap. What matters is what survives.
 
+The launch enters the viral “Are we in the singularity?” conversation with a harder follow-up:
+
+> Are we in the singularity? Maybe. The harder question is: what survives it?
+
+The packaging and attribution rules are recorded in `VIRAL_REFERENCE_NOTES.md`.
+
 ## Narrative contract
 
 The protagonist is one public question. The story follows that question through the lab:
@@ -71,6 +77,12 @@ venue. Use one restrained narrator. Do not introduce a host character.
 > It looks like a story about speed.
 >
 > It isn't.
+>
+> The internet looked at a curve like this and asked: are we in the singularity?
+>
+> Maybe.
+>
+> We came here to ask a harder question: what survives it?
 >
 > A fast-growing line can also be a fast-growing pile of mistakes.
 >
