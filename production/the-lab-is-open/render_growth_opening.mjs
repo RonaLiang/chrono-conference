@@ -319,7 +319,9 @@ function makeFrameRenderer(data, width, height) {
     ctx.font = font(16, 'Chrono Mono Bold');
     drawTrackingText(ctx, frozen ? 'FINAL PUBLIC SNAPSHOT' : 'CUMULATIVE RECORD', 1470 * sx, 278 * sy, 1.8 * S);
     ctx.fillStyle = accent;
-    ctx.font = font(frozen ? 188 : 158, 'Chrono Mono Bold');
+    // Keep the live counter comfortably inside the right-hand panel at every
+    // value. The larger final lock-up is intentionally reserved for the hold.
+    ctx.font = font(frozen ? 188 : 132, 'Chrono Mono Bold');
     ctx.fillText(String(counter), 1455 * sx, 485 * sy);
     ctx.fillStyle = '#dce7ea';
     ctx.font = font(20, 'Chrono Mono');
@@ -335,10 +337,6 @@ function makeFrameRenderer(data, width, height) {
       ctx.fillStyle = '#9eacb3';
       ctx.font = font(18, 'Chrono Mono Bold');
       ctx.fillText('155 PROVED  ·  36 REFUTED', 1460 * sx, 756 * sy);
-    } else {
-      ctx.fillStyle = '#9eacb3';
-      ctx.font = font(17, 'Chrono Sans');
-      ctx.fillText(displaySecond < PIVOT_SECOND ? 'The pace the audience learns.' : 'The pace suddenly changes.', 1460 * sx, 650 * sy);
     }
 
     ctx.fillStyle = '#58666f';
