@@ -14,6 +14,8 @@ packaging mechanics being reused and the lines that must not imply endorsement o
 team's research credit.
 [`VISUAL_LOGIC_V4.md`](VISUAL_LOGIC_V4.md) is the mandatory picture grammar: every chapter must work
 as connected short-form loops and remain understandable with the audio muted.
+[`AI_VIDEO_CANVAS_V4.md`](AI_VIDEO_CANVAS_V4.md) converts that grammar into production cards,
+asset rules and the first `00:00–03:30` generation batch.
 
 The V4 broadcast has no Donna, flowers, seat-count sequence, media Q&A or five-layer feature-list
 lecture. The existing `show.json` is the rejected V3 rehearsal and must not be treated as the
