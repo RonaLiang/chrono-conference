@@ -10,7 +10,7 @@ Use the cumulative-growth visual grammar: one uninterrupted chart, a deliberatel
 
 **White: the public Erdős Problems repository's recorded count of solution entries formalized in Lean, rising from 0 to 435 between 2025-08-31 and 2026-11-29. Blue: 1,231 distinct external named open-problem claims with frozen Lean resolutions in the pinned TrueTuring release, recorded from 2026-09-13 to 2026-11-29 — 721 proved and 510 refuted.**
 
-The screen title is `FORMAL RESOLUTION RECORDS — TWO PUBLIC REPOSITORIES`. Both lines use the same calendar axis, `2025-08-31 → 2026-11-29`, and the same fixed y-axis, `0–1,300`. The white and blue series are independent corpora with different inclusion rules. They must never be added together, converted into a speedup ratio or described as a human-versus-AI benchmark.
+The screen title is `PUBLIC REPOSITORY GROWTH — TWO INDEPENDENT CORPORA`. Both lines use the same calendar axis, `2025-08-31 → 2026-11-29`, and the same fixed y-axis, `0–1,300`. The white and blue series are independent corpora with different inclusion rules. They must never be added together, converted into a speedup ratio or described as a human-versus-AI benchmark.
 
 ## Exact 53-second structure
 
@@ -18,8 +18,8 @@ No voiceover, people, puzzle, source-code montage, product demo, camera move or 
 
 | Time | What remains on screen | Data and motion | Sound |
 | --- | --- | --- | --- |
-| 00:00–00:35.37 | One dark cumulative chart. Only the white Erdős series is visible at first. | The white line begins at `2025-08-31 · 0` and follows the locked monthly repository records. The blue series does not exist before its first record date. | Sparse dry ticks build into a restrained riser. No melody and no voice. |
-| 00:35.37–00:43.72 | The same chart. Never cut away. | Blue begins at `2026-09-13 · 0`; both lines continue on the shared calendar axis to `2026-11-29`. White lands at `435`; blue accelerates through the locked public-library observations and lands at `1,231`. | The accelerated ticks land at 00:43.72. |
+| 00:00–00:36.30 | One dark cumulative chart. Only the white Erdős series is visible at first. | The white line begins at `2025-08-31 · 0` and follows the locked monthly repository records. The blue series does not exist before its first record date. | Sparse dry ticks build into a restrained riser. No melody and no voice. |
+| 00:36.30–00:43.72 | The same chart. Never cut away. | Blue begins at `2026-09-13 · 0`; both lines continue on the shared calendar axis to `2026-11-29`. White lands at `435`; blue accelerates through the locked public-library observations and lands at `1,231`. | The accelerated ticks land at 00:43.72. |
 | 00:43.72–00:53.50 | Freeze both lines, counters and the final calendar date. | Hold white `435 / LEAN-FORMALIZED SOLUTION RECORDS` and blue `1,231 / OPEN-PROBLEM CLAIMS / 721 PROVED · 510 REFUTED`. The evidence boundary remains readable. | One restrained landing hit, then a low tail. |
 | After 00:53.50 | The frozen chart becomes the content of the giant screen in the founder-built chrono-metaverse venue. | Pull back only after the opening has completed. | Venue ambience enters. |
 
@@ -70,8 +70,8 @@ Blue public-library observations:
 - Animate the reveal speed, not the locked values or calendar positions.
 - The final frame must remain visually unchanged from 00:43.72 through 00:53.50.
 - Do not show a logo until after the hold.
-- Use the source labels `ERDŐS PROBLEMS DATABASE · LEAN-FORMALIZED SOLUTIONS` and `TRUERETURING · FORMAL OPEN-PROBLEM RESOLUTIONS`.
-- Keep the readable boundary `INDEPENDENT CORPORA · REPOSITORY DATES · NOT A BENCHMARK`; put the full evidence boundary in the audit artifacts.
+- Use the source labels `ERDŐS DB · ENTRIES WITH LEAN-FORMALIZED SOLUTIONS` and `TRUERETURING · OPEN-PROBLEM CLAIMS WITH FROZEN LEAN RESOLUTIONS`.
+- Keep the readable boundary `DIFFERENT INCLUSION RULES · NOT A BENCHMARK · DO NOT COMPARE RAW COUNTS`; put the full evidence boundary in the audit artifacts.
 - Regenerate every visual and audio element. The only existing asset allowed after 00:53 is the founder-built chrono-metaverse venue.
 
 ## Data locks and claim boundary

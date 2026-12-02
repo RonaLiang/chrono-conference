@@ -74,6 +74,15 @@ for (const column of ['commit', 'date', 'lean_solved']) {
 }
 const sourceRows = sourceLines.slice(1).map(line => line.split(','));
 const sourceRowsByCommit = new Map(sourceRows.map(row => [row[sourceIndex.commit], row]));
+const finalCutoff = Date.parse('2026-11-29T23:59:59.999Z');
+const expectedLastRowByMonth = new Map();
+for (const row of sourceRows) {
+  const timestamp = Date.parse(row[sourceIndex.date]);
+  if (!Number.isFinite(timestamp) || timestamp > finalCutoff) continue;
+  const month = row[sourceIndex.date].slice(0, 7);
+  const current = expectedLastRowByMonth.get(month);
+  if (!current || timestamp > current.timestamp) expectedLastRowByMonth.set(month, { row, timestamp });
+}
 
 assertObject(lock.metric, 'metric');
 invariant(lock.metric.field === 'lean_solved', 'Unexpected metric field');
@@ -126,6 +135,8 @@ for (const [index, sample] of lock.samples.entries()) {
     `samples[${index}] date does not match the downloaded statistics history`);
   invariant(Number(sourceRow[sourceIndex.lean_solved]) === sample.lean_solved,
     `samples[${index}] total does not match the downloaded statistics history`);
+  invariant(expectedLastRowByMonth.get(expectedMonths[index])?.row[sourceIndex.commit] === sample.row_commit,
+    `samples[${index}] is not the last source record for its month at the shared cutoff`);
   previousTimestamp = timestamp;
   previousTotal = sample.lean_solved;
 }

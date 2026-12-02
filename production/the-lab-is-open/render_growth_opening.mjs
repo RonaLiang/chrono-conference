@@ -294,14 +294,14 @@ function makeFrameRenderer(data, reference, width, height) {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#eef6f8';
     ctx.font = font(42, 'Chrono Sans Bold');
-    drawTrackingText(ctx, 'FORMAL RESOLUTION RECORDS — TWO PUBLIC REPOSITORIES', 125 * sx, 94 * sy, 1.45 * S);
+    drawTrackingText(ctx, 'PUBLIC REPOSITORY GROWTH — TWO INDEPENDENT CORPORA', 125 * sx, 94 * sy, 1.45 * S);
     ctx.font = font(14, 'Chrono Mono Bold');
     ctx.fillStyle = WHITE;
     ctx.fillRect(128 * sx, 132 * sy, 48 * sx, 3 * sy);
-    ctx.fillText('ERDŐS PROBLEMS DATABASE · LEAN-FORMALIZED SOLUTIONS', 190 * sx, 139 * sy);
+    ctx.fillText('ERDŐS DB · ENTRIES WITH LEAN-FORMALIZED SOLUTIONS', 190 * sx, 139 * sy);
     ctx.fillStyle = BLUE;
     ctx.fillRect(820 * sx, 132 * sy, 48 * sx, 3 * sy);
-    ctx.fillText('TRUERETURING · FORMAL OPEN-PROBLEM RESOLUTIONS', 882 * sx, 139 * sy);
+    ctx.fillText('TRUERETURING · OPEN-PROBLEM CLAIMS WITH FROZEN LEAN RESOLUTIONS', 882 * sx, 139 * sy);
 
     ctx.strokeStyle = 'rgba(149, 169, 178, 0.14)';
     ctx.lineWidth = Math.max(1, S);
@@ -361,14 +361,14 @@ function makeFrameRenderer(data, reference, width, height) {
 
     ctx.fillStyle = '#82919a';
     ctx.font = font(14, 'Chrono Mono Bold');
-    drawTrackingText(ctx, 'ERDŐS · LEAN-FORMALIZED', 1460 * sx, 404 * sy, 1.0 * S);
+    drawTrackingText(ctx, 'ERDŐS DB · LEAN-SOLUTION ENTRIES', 1460 * sx, 404 * sy, 0.8 * S);
     ctx.fillStyle = WHITE;
     ctx.font = font(frozen ? 112 : 94, 'Chrono Mono Bold');
     ctx.fillText(String(referenceCounter), 1448 * sx, 510 * sy);
     if (frozen) {
       ctx.fillStyle = '#c7d0d5';
       ctx.font = font(20, 'Chrono Sans Bold');
-      ctx.fillText('REPOSITORY RECORDS', 1460 * sx, 548 * sy);
+      ctx.fillText('CATALOGUE ENTRIES', 1460 * sx, 548 * sy);
     }
 
     ctx.save();
@@ -402,7 +402,7 @@ function makeFrameRenderer(data, reference, width, height) {
     ctx.fillStyle = '#788791';
     ctx.font = font(18, 'Chrono Sans Bold');
     ctx.textAlign = 'center';
-    ctx.fillText('REPOSITORY RECORDS · NOT SOLUTION DATES · INDEPENDENT CORPORA', (chart.left + chart.right) / 2, 997 * sy);
+    ctx.fillText('DIFFERENT INCLUSION RULES · NOT A BENCHMARK · DO NOT COMPARE RAW COUNTS', (chart.left + chart.right) / 2, 997 * sy);
     ctx.fillStyle = '#5f6e77';
     ctx.font = font(14, 'Chrono Sans');
     ctx.fillText('Sources: github.com/teorth/erdosproblems · trureturing.org/data/library-history.v1.json', (chart.left + chart.right) / 2, 1026 * sy);
