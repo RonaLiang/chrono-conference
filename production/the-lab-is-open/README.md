@@ -5,16 +5,21 @@
 `render_growth_opening.mjs` is the isolated renderer for the approved opening. It reads the locked
 TrueTuring series and the separately locked atareh reference checkpoints; it does not read the rehearsal show, old scenes,
 product plates, venue images or TTS assets. The workflow **The Lab Is Open – growth opening** renders
-a 1920 × 1080, 30 fps, 53.5-second MP4 and attaches the film, review frames and its audit files.
+a native 3840 × 2160, 30 fps, 53.5-second MP4 and attaches the film, review frames, a data-audit summary and the selected-record CSV.
 
 ```sh
 npm ci --prefix production/the-lab-is-open --ignore-scripts
+node --max-old-space-size=2048 production/the-lab-is-open/audit_trureturing_snapshot.mjs \
+  --snapshot <locked-snapshot.json.gz> \
+  --lock creative/the-lab-is-open/opening-data-lock.json \
+  --summary <audit-summary.json> \
+  --records <opening-records.csv>
 node production/the-lab-is-open/render_growth_opening.mjs --validate-only
 node production/the-lab-is-open/render_growth_opening.mjs
 ```
 
 The fixed `0–350` chart reproduces the white 333-result reference rhythm and overlays a blue
-TrueTuring public-library series that reaches 191 by 00:43.72. Both remain visually frozen through 00:53.50. Audio is generated programmatically; there is no
+trureturing series that reaches 191 by 00:43.72. The white year row and blue snapshot-date row make the independent time bases explicit. The blue headline means exactly: unique records whose Motivation carries `open-problem-resolution`, whose result is proved or refuted, whose public URL is present, and whose Lean verification is frozen. It is not a semantic crosswalk to the reference video's 333-item set. Both lines remain visually frozen through 00:53.50. Audio is generated programmatically; there is no
 voiceover or copyrighted music.
 
 ## Rejected V3 rehearsal

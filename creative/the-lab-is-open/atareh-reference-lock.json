@@ -3,8 +3,8 @@
   "source_url": "https://x.com/atareh/status/2126299772961374418",
   "quoted_by_url": "https://x.com/elonmusk/status/2126490784296034466",
   "duration_seconds": 53.522,
-  "scope_label": "REFERENCE CHART — OPEN PROBLEMS IN MATH SOLVED SINCE 1880",
-  "method_note": "Key visual checkpoints transcribed from the public reference video. This is a separate dataset with separate inclusion rules from the TrueTuring public library.",
+  "scope_label": "ATAREH REFERENCE VIDEO — OPEN PROBLEMS IN MATH, 1880–2026",
+  "method_note": "Key visual checkpoints transcribed from the public reference video. Its footnote combines named problems marked resolved on Wikipedia lists or in prize-cited work with dated Erdos-problem entries added from September 2025. It is a separate dataset with separate inclusion rules from the trureturing public library.",
   "samples": [
     {"screen_second": 0.00, "year": 1880, "total": 0},
     {"screen_second": 1.06, "year": 1897, "total": 2},

@@ -7,6 +7,7 @@ on:
       - 'creative/the-lab-is-open/CURRENT_OPENING.md'
       - 'creative/the-lab-is-open/opening-data-lock.json'
       - 'creative/the-lab-is-open/atareh-reference-lock.json'
+      - 'production/the-lab-is-open/audit_trureturing_snapshot.mjs'
       - 'production/the-lab-is-open/render_growth_opening.mjs'
       - 'production/the-lab-is-open/package.json'
       - 'production/the-lab-is-open/package-lock.json'
@@ -17,6 +18,7 @@ on:
       - 'creative/the-lab-is-open/CURRENT_OPENING.md'
       - 'creative/the-lab-is-open/opening-data-lock.json'
       - 'creative/the-lab-is-open/atareh-reference-lock.json'
+      - 'production/the-lab-is-open/audit_trureturing_snapshot.mjs'
       - 'production/the-lab-is-open/render_growth_opening.mjs'
       - 'production/the-lab-is-open/package.json'
       - 'production/the-lab-is-open/package-lock.json'
@@ -33,7 +35,7 @@ concurrency:
 jobs:
   film:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
@@ -46,23 +48,35 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y ffmpeg fonts-dejavu-core
           npm ci --prefix production/the-lab-is-open --ignore-scripts --no-audit --no-fund
-      - name: Validate the locked research data
+      - name: Audit the locked public snapshot
+        run: |
+          mkdir -p build/launch-review
+          SNAPSHOT_URL="$(node -p 'JSON.parse(require("fs").readFileSync("creative/the-lab-is-open/opening-data-lock.json", "utf8")).source.snapshot_url')"
+          curl --fail --location --retry 3 --silent --show-error \
+            "$SNAPSHOT_URL" \
+            --output build/launch-review/trureturing-snapshot.json.gz
+          node --max-old-space-size=2048 production/the-lab-is-open/audit_trureturing_snapshot.mjs \
+            --snapshot build/launch-review/trureturing-snapshot.json.gz \
+            --lock creative/the-lab-is-open/opening-data-lock.json \
+            --summary build/launch-review/data-audit-summary.json \
+            --records build/launch-review/opening-records.csv
+      - name: Validate the locked chart timelines
         run: |
           node production/the-lab-is-open/render_growth_opening.mjs --validate-only
-      - name: Render the 53-second opening
+      - name: Render the 53-second 4K opening
         run: |
           node production/the-lab-is-open/render_growth_opening.mjs \
             --data creative/the-lab-is-open/opening-data-lock.json \
             --reference creative/the-lab-is-open/atareh-reference-lock.json \
-            --out build/launch-review/The-Lab-Is-Open-Growth-Opening.mp4 \
+            --out build/launch-review/The-Lab-Is-Open-Growth-Opening-4K.mp4 \
             --keyframes build/launch-review/keyframes \
             --manifest build/launch-review/render-manifest.json \
-            --width 1920 --height 1080 --fps 30
+            --width 3840 --height 2160 --fps 30
       - name: Verify the encoded file
         run: |
           ffprobe -v error \
             -show_entries format=duration:stream=index,codec_type,codec_name,width,height,pix_fmt,r_frame_rate,nb_frames,sample_rate \
-            -of json build/launch-review/The-Lab-Is-Open-Growth-Opening.mp4 \
+            -of json build/launch-review/The-Lab-Is-Open-Growth-Opening-4K.mp4 \
             | tee build/launch-review/ffprobe.json
           python - <<'PY'
           import json
@@ -71,7 +85,7 @@ jobs:
           assert 53.45 <= float(probe['format']['duration']) <= 53.55, probe
           video = next(s for s in probe['streams'] if s['codec_type'] == 'video')
           audio = next(s for s in probe['streams'] if s['codec_type'] == 'audio')
-          assert (video['width'], video['height'], video['r_frame_rate']) == (1920, 1080, '30/1'), video
+          assert (video['width'], video['height'], video['r_frame_rate']) == (3840, 2160, '30/1'), video
           assert video['codec_name'] == 'h264' and video['pix_fmt'] == 'yuv420p', video
           assert int(video.get('nb_frames', 1605)) == 1605, video
           assert audio['codec_name'] == 'aac' and audio['sample_rate'] == '48000', audio
@@ -81,9 +95,11 @@ jobs:
         with:
           name: the-lab-is-open-growth-opening-${{ github.run_number }}
           path: |
-            build/launch-review/The-Lab-Is-Open-Growth-Opening.mp4
+            build/launch-review/The-Lab-Is-Open-Growth-Opening-4K.mp4
             build/launch-review/keyframes/*.png
             build/launch-review/render-manifest.json
             build/launch-review/ffprobe.json
+            build/launch-review/data-audit-summary.json
+            build/launch-review/opening-records.csv
           if-no-files-found: error
           retention-days: 14

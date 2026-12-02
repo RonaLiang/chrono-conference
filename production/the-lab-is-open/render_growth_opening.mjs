@@ -27,8 +27,8 @@ function parseArgs(argv) {
     out: path.join(ROOT, 'build/launch-review/The-Lab-Is-Open-Growth-Opening.mp4'),
     keyframes: path.join(ROOT, 'build/launch-review/keyframes'),
     manifest: path.join(ROOT, 'build/launch-review/render-manifest.json'),
-    width: 1920,
-    height: 1080,
+    width: 3840,
+    height: 2160,
     fps: 30,
     validateOnly: false,
   };
@@ -77,6 +77,12 @@ function validateData(data) {
   if (!current || !source || !Array.isArray(series) || series.length !== 26) throw new Error('Incomplete data lock');
   if (current.total !== 191 || current.proved !== 155 || current.refuted !== 36) throw new Error('Headline data changed');
   if (current.total !== current.proved + current.refuted) throw new Error('Headline totals do not balance');
+  if (source.problem_records !== 2397 || source.resolved_formal_results !== 2364) {
+    throw new Error('Whole-snapshot audit totals changed');
+  }
+  if (data.selection?.screen_label !== 'tagged + public + Lean-frozen open-problem-resolution records') {
+    throw new Error('Screen claim boundary changed');
+  }
   if (source.source_commit !== series.at(-1).source_commit) throw new Error('Last point does not match source commit');
   if (!source.snapshot_digest?.startsWith('sha256:')) throw new Error('Snapshot digest is missing');
   let previousTime = -Infinity;
@@ -340,27 +346,27 @@ function makeFrameRenderer(data, reference, width, height) {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#eef6f8';
-    ctx.font = font(40, 'Chrono Sans Bold');
-    drawTrackingText(ctx, 'OPEN PROBLEMS IN MATH — TWO PUBLIC RECORDS', 125 * sx, 94 * sy, 2.1 * S);
-    ctx.font = font(15, 'Chrono Mono Bold');
+    ctx.font = font(42, 'Chrono Sans Bold');
+    drawTrackingText(ctx, 'OPEN-PROBLEM RESOLUTIONS — TWO PUBLIC DATASETS', 125 * sx, 94 * sy, 1.8 * S);
+    ctx.font = font(16, 'Chrono Mono Bold');
     ctx.fillStyle = WHITE;
     ctx.fillRect(128 * sx, 132 * sy, 48 * sx, 3 * sy);
-    ctx.fillText('REFERENCE CHART', 190 * sx, 139 * sy);
+    ctx.fillText('ATAREH REFERENCE VIDEO · 1880–2026', 190 * sx, 139 * sy);
     ctx.fillStyle = BLUE;
-    ctx.fillRect(410 * sx, 132 * sy, 48 * sx, 3 * sy);
-    ctx.fillText('TRUERETURING PUBLIC LIBRARY', 472 * sx, 139 * sy);
+    ctx.fillRect(645 * sx, 132 * sy, 48 * sx, 3 * sy);
+    ctx.fillText('TRUERETURING SNAPSHOTS · SEP–NOV 2026', 707 * sx, 139 * sy);
 
     const eventLabel = referenceModel.eventAt(displaySecond);
     if (eventLabel) {
       ctx.fillStyle = '#9aa6ad';
-      ctx.font = font(15, 'Chrono Mono');
+      ctx.font = font(17, 'Chrono Mono');
       ctx.fillText(eventLabel.toUpperCase(), 128 * sx, 211 * sy);
     }
 
     ctx.strokeStyle = 'rgba(149, 169, 178, 0.14)';
     ctx.lineWidth = Math.max(1, S);
     ctx.fillStyle = '#71808a';
-    ctx.font = font(15, 'Chrono Mono');
+    ctx.font = font(17, 'Chrono Mono');
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     for (let i = 0; i <= 5; i += 1) {
@@ -376,6 +382,8 @@ function makeFrameRenderer(data, reference, width, height) {
     const ticks = [1880, 1920, 1960, 2000, 2026];
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
+    ctx.fillStyle = WHITE;
+    ctx.font = font(16, 'Chrono Mono Bold');
     for (const tick of ticks) {
       const x = xForReferenceYear(tick);
       ctx.beginPath();
@@ -386,19 +394,23 @@ function makeFrameRenderer(data, reference, width, height) {
     }
 
     ctx.fillStyle = BLUE;
-    ctx.font = font(13, 'Chrono Mono');
-    ctx.textAlign = 'left';
-    ctx.fillText('BLUE TIMELINE NORMALIZED: SEP 01 → NOV 29, 2026', chart.left, chart.bottom + 52 * sy);
+    ctx.font = font(15, 'Chrono Mono Bold');
+    for (const tick of ticks) {
+      const ratio = (tick - 1880) / (2026 - 1880);
+      const x = xForReferenceYear(tick);
+      const ms = lerp(blueModel.firstMs, blueModel.lastMs, ratio);
+      ctx.fillText(formatDate(ms).replace(', 2026', ''), x, chart.bottom + 52 * sy);
+    }
 
     fillArea(referenceVisible, point => xForReferenceYear(point.year), 'rgba(244, 247, 249, 0.09)');
-    strokeSeries(referenceVisible, point => xForReferenceYear(point.year), WHITE, 4, 12);
-    drawEndpoint(referenceVisible.at(-1), point => xForReferenceYear(point.year), WHITE, 6, 18);
+    strokeSeries(referenceVisible, point => xForReferenceYear(point.year), WHITE, 5, 14);
+    drawEndpoint(referenceVisible.at(-1), point => xForReferenceYear(point.year), WHITE, 7, 20);
 
     ctx.save();
     ctx.globalAlpha = blueReveal;
     fillArea(blueVisible, point => xForBlueTime(point.ms), 'rgba(66, 165, 255, 0.06)');
-    strokeSeries(blueVisible, point => xForBlueTime(point.ms), BLUE, 5, 24);
-    drawEndpoint(blueVisible.at(-1), point => xForBlueTime(point.ms), BLUE, 7, 26);
+    strokeSeries(blueVisible, point => xForBlueTime(point.ms), BLUE, 6, 26);
+    drawEndpoint(blueVisible.at(-1), point => xForBlueTime(point.ms), BLUE, 8, 28);
     ctx.restore();
 
     ctx.textAlign = 'left';
@@ -412,13 +424,13 @@ function makeFrameRenderer(data, reference, width, height) {
 
     ctx.fillStyle = '#82919a';
     ctx.font = font(14, 'Chrono Mono Bold');
-    drawTrackingText(ctx, 'REFERENCE', 1460 * sx, 404 * sy, 1.2 * S);
+    drawTrackingText(ctx, 'ATAREH REFERENCE', 1460 * sx, 404 * sy, 1.2 * S);
     ctx.fillStyle = WHITE;
     ctx.font = font(frozen ? 112 : 94, 'Chrono Mono Bold');
     ctx.fillText(String(referenceCounter), 1448 * sx, 510 * sy);
     if (frozen) {
       ctx.fillStyle = '#c7d0d5';
-      ctx.font = font(18, 'Chrono Sans Bold');
+      ctx.font = font(20, 'Chrono Sans Bold');
       ctx.fillText(reference.final_callout, 1460 * sx, 548 * sy);
     }
 
@@ -433,24 +445,27 @@ function makeFrameRenderer(data, reference, width, height) {
 
     if (frozen) {
       ctx.fillStyle = BLUE;
-      ctx.font = font(18, 'Chrono Sans Bold');
-      ctx.fillText('PUBLIC LIBRARY · 88.74 DAYS', 1460 * sx, 774 * sy);
+      ctx.font = font(20, 'Chrono Sans Bold');
+      ctx.fillText('89 DAYS · PUBLIC RECORD', 1460 * sx, 774 * sy);
       ctx.fillStyle = '#a7b4bb';
-      ctx.font = font(16, 'Chrono Mono Bold');
+      ctx.font = font(17, 'Chrono Mono Bold');
       ctx.fillText('155 PROVED · 36 REFUTED', 1460 * sx, 816 * sy);
+      ctx.fillStyle = '#82919a';
+      ctx.font = font(15, 'Chrono Mono Bold');
+      ctx.fillText('TAGGED · PUBLIC · LEAN-FROZEN', 1460 * sx, 852 * sy);
     } else {
       ctx.fillStyle = '#6f7e87';
       ctx.font = font(14, 'Chrono Mono');
       ctx.fillText(formatDate(cutoffMs), 1460 * sx, 774 * sy);
     }
 
-    ctx.fillStyle = '#58666f';
-    ctx.font = font(12, 'Chrono Sans');
-    ctx.fillText('WHITE: REFERENCE VIDEO · BLUE: TRUERETURING PUBLIC-LIBRARY SNAPSHOTS · INDEPENDENT TIME SCALES AND INCLUSION RULES.', 125 * sx, 997 * sy);
-    ctx.fillText('Blue snapshot dates record public-library appearance, not research completion.', 125 * sx, 1023 * sy);
-    ctx.textAlign = 'right';
-    ctx.font = font(12, 'Chrono Mono');
-    ctx.fillText(`SOURCE COMMIT ${data.source.source_commit.slice(0, 12)}`, 1790 * sx, 1023 * sy);
+    ctx.fillStyle = '#788791';
+    ctx.font = font(18, 'Chrono Sans Bold');
+    ctx.textAlign = 'center';
+    ctx.fillText('SAME COUNT SCALE · INDEPENDENT DATASETS AND TIME SCALES', (chart.left + chart.right) / 2, 997 * sy);
+    ctx.fillStyle = '#5f6e77';
+    ctx.font = font(15, 'Chrono Sans');
+    ctx.fillText('Snapshot dates record public-library appearance, not research completion.', (chart.left + chart.right) / 2, 1026 * sy);
     return canvas;
   }
 
@@ -538,14 +553,16 @@ async function renderVideo(args, data, reference, renderer) {
     '-nostdin', '-v', 'error', '-y',
     '-f', 'image2pipe', '-framerate', String(args.fps), '-c:v', 'mjpeg', '-i', 'pipe:0',
     '-i', audioPath, '-map', '0:v:0', '-map', '1:a:0',
-    '-c:v', 'libx264', '-threads', '2', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p',
+    '-c:v', 'libx264', '-threads', '2', '-preset', 'medium', '-tune', 'stillimage',
+    '-crf', '12', '-profile:v', 'high', '-level', '5.1', '-pix_fmt', 'yuv420p',
+    '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
     '-c:a', 'aac', '-b:a', '192k', '-t', String(DURATION), '-movflags', '+faststart', args.out,
   ], { stdio: ['pipe', 'ignore', 'inherit'] });
   const closed = once(ffmpeg, 'close');
   const frameCount = DURATION * args.fps;
   async function* frames() {
     for (let frame = 0; frame < frameCount; frame += 1) {
-      yield renderer.drawFrame(frame / args.fps).toBuffer('image/jpeg', 92);
+      yield renderer.drawFrame(frame / args.fps).toBuffer('image/jpeg', 98);
       if (frame > 0 && frame % (args.fps * 10) === 0) console.log(`Rendered ${frame}/${frameCount} frames`);
     }
   }
@@ -576,6 +593,8 @@ async function renderVideo(args, data, reference, renderer) {
       },
     },
     different_time_bases: true,
+    screen_claim: data.selection.screen_label,
+    not_claimed: data.selection.not_claimed,
     current: data.current,
     keyframes: keyframeHashes,
   };

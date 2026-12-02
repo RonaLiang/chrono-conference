@@ -8,10 +8,15 @@
     "snapshot_digest": "sha256:eaff08ed8db9258a22b40a48b4a7872cbe08615b4fba0dc3bd3aa398511a2bf8",
     "truth_release_digest": "sha256:01646ec76330675889fab14dda9f1f99812dca44a587b09ebe4e18e2fa763064",
     "source_commit": "421806efbc64ae57be75f35f051c07e8327d8b36",
-    "history_snapshot_count": 249
+    "history_snapshot_count": 249,
+    "problem_records": 2397,
+    "resolved_formal_results": 2364,
+    "resolved_formal_results_proved": 1571,
+    "resolved_formal_results_refuted": 793
   },
   "selection": {
     "unit": "unique problem slug",
+    "screen_label": "tagged + public + Lean-frozen open-problem-resolution records",
     "rules": [
       "sections.Motivation contains open-problem-resolution",
       "resolution.kind is proved or refuted",
@@ -19,7 +24,12 @@
       "url is present",
       "slug is unique"
     ],
-    "boundary": "Snapshot timestamps record appearance in the public library, not the completion date of the underlying research."
+    "boundary": "Snapshot timestamps record appearance in the public library, not the completion date of the underlying research.",
+    "not_claimed": [
+      "This metadata audit is not a semantic crosswalk to the 333-result reference video.",
+      "The 191 records must not be described as a worldwide census or as a human-versus-AI total.",
+      "The machine audit does not independently re-prove historical novelty, full-statement equivalence or semantic deduplication."
+    ]
   },
   "current": {
     "total": 191,
