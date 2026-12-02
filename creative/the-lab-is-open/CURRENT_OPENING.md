@@ -1,30 +1,68 @@
-# The Lab Is Open — current opening direction
+# The Lab Is Open — 53-second opening
 
-Status: approved direction for the next cloud-rendered review cut, updated 2026-12-02.
+Status: current direction, updated 2026-12-02.
 
-The opening is one continuous number climb. Do not use a puzzle, question card, pencil, mathematician, source-code montage or spoken explanation. `opening-keyframe.png` records a rejected question-card attempt and must not appear in the next cut.
+Copy the structure of the 53-second atareh cumulative-growth video that Elon Musk reposted. Do not reinterpret it as a montage or a generic count-up. The entire opening is one chart, one line and one counter. The only substituted material is trureturing's verified research data.
 
-## 00:00–00:30
+`opening-keyframe.png` is a rejected question-card attempt. It must not be used as a reference or asset.
 
-| Time | Picture | Sound | Screen copy |
+## The one sentence
+
+**From 0 to 191 recorded open-problem resolutions in under 89 days: 155 proved and 36 refuted.**
+
+The large screen title is `OPEN PROBLEMS RESOLVED`. The permanent fine-print label is `Recorded in the trureturing public library`.
+
+## Exact 53-second structure
+
+No voiceover, people, puzzle, source-code montage, product demo, camera move or scene cut appears during these 53 seconds.
+
+| Time | What remains on screen | Data and motion | Sound |
 | --- | --- | --- | --- |
-| 00:00–00:03 | Black screen. One enormous `0` sits in the centre. Nothing moves. | Silence. One restrained electronic pulse at 00:03. | `RESOLVED FORMAL RESULTS` in small type. |
-| 00:03–00:12 | The same number counts upward slowly enough to read the first values, then begins to accelerate. No cuts and no secondary imagery. | One dry click per increment; the interval steadily shortens. | Keep only the small counting label. |
-| 00:12–00:22 | The count accelerates. The digits move from cool white to electric blue, with a faint numerical afterimage. | Clicks merge into a rising rhythm; low frequency gradually enters. | No new copy. |
-| 00:22–00:26 | Final sprint toward the locked value. The last increments remain perceptible. | Rhythm reaches its fastest point. | No new copy. |
-| 00:26–00:30 | The number stops instantly at the locked value. Hold it motionless for four seconds so it is readable and screenshot-ready. | Instant silence, then one low landing hit after half a second. | Large final value. Below it: `RESOLVED FORMAL RESULTS` and `FROZEN SNAPSHOT · YYYY-MM-DD`. |
-| After 00:30 | The number shrinks into the giant screen inside the founder-built chrono-metaverse venue. Pull back to reveal the room. | Venue ambience enters. | `THE LAB IS OPEN.` |
+| 00:00–00:30 | One dark cumulative line chart. Title at top, date on the x-axis, cumulative count on the y-axis, large live counter beside the line. | Reveal the verified points from `2026-09-01 · 0` through `2026-10-19 · 28`. Keep the reveal deliberately calm so the viewer learns the original pace. | Sparse dry ticks and a restrained low pulse. No melody and no voice. |
+| 00:30–00:42 | The exact same chart. Never cut away. | Accelerate through `40 → 56 → 68 → 103 → 108 → 120 → 134 → 149 → 175 → 188 → 191`. The line steepens, the counter changes from cool white to warm amber, and the y-axis expands as the data outgrows the first scale. | Ticks merge into a rising rhythm. Stop all forward motion exactly at 00:42. |
+| 00:42–00:53 | Freeze the final chart for eleven full seconds. | Hold `191` completely still. Add only `+191 RECORDED IN UNDER 89 DAYS` and `155 PROVED · 36 REFUTED`. Keep the frame readable and screenshot-ready. | One restrained landing hit, then a low tail. No new cue during the hold. |
+| After 00:53 | The frozen chart becomes the content of the giant screen in the founder-built chrono-metaverse venue. | Pull back only after the 53-second opening has completed. | Venue ambience enters. |
 
-The emotional rhythm is slow, fast, stop. There is no voiceover in the first 30 seconds.
+Recommended reveal markers for the steep section:
 
-## Data gate
+| Screen time | Snapshot value |
+| --- | --- |
+| 00:30.0 | 2026-10-19 · 28 |
+| 00:31.0 | 2026-10-22 · 40 |
+| 00:32.0 | 2026-10-24 · 56 |
+| 00:33.0 | 2026-10-26 · 68 |
+| 00:35.0 | 2026-10-30 · 103 |
+| 00:36.0 | 2026-11-02 · 108 |
+| 00:37.0 | 2026-11-05 · 120 |
+| 00:38.0 | 2026-11-07 · 134 |
+| 00:39.0 | 2026-11-10 · 149 |
+| 00:40.2 | 2026-11-19 · 175 |
+| 00:41.2 | 2026-11-25 · 188 |
+| 00:42.0 | 2026-11-29 · 191 |
 
-The renderer must read `total`, `proved`, `refuted`, the snapshot date and an immutable snapshot identifier from one approved data file. It must fail before rendering unless `total = proved + refuted` and every field is present.
+## Visual rules
 
-Use `resolved formal results` in the opening. Use `open problems solved` only after the research team has completed a separate audit proving that every counted item was previously public and open, fully resolves the original question, is not a subclaim and is not duplicated.
+- 16:9, 4K master, 30 fps.
+- Deep black or near-black background; thin low-contrast grid; one luminous line; one large monospaced counter.
+- Use actual timestamps for horizontal positions. Animate the reveal speed, not the data geometry.
+- The y-axis may rescale, but the plotted values must never be smoothed into a larger increase or replaced with generated values.
+- The final frame must remain visually unchanged from 00:42 through 00:53.
+- Do not show a logo until after the eleven-second hold.
+- Regenerate every visual and audio element. The only existing asset allowed after 00:53 is the founder-built chrono-metaverse venue.
 
-Do not add a year axis without reliable dates for every counted item. Until those dates exist, the animation represents loading all resolved entries in one frozen release rather than a historical growth curve.
+## Data lock and claim boundary
+
+The renderer must read `opening-data-lock.json`. It must fail before rendering unless all of the following remain true:
+
+1. `total = proved + refuted = 191`.
+2. Every counted record has a unique `slug`, a public `url`, a `resolution.kind` of `proved` or `refuted`, `resolution.kernel_verified.freeze_status = frozen`, and a `sections.Motivation` value containing `open-problem-resolution`.
+3. The plotted count is non-decreasing and the last point matches the locked source commit and snapshot digest.
+4. The first and last timestamps differ by less than 89 days.
+
+The snapshot timeline records when resolutions appeared in the public library, not necessarily the day the underlying research was completed. Keep the on-screen word `RECORDED` in the delta label.
+
+For comparison only: the same current snapshot contains 2,397 problem records, of which 33 have no resolution. The public conjectures page therefore reports 2,364 resolved formal results (`1,571 proved + 793 refuted`). Neither 2,397 nor 2,364 should be described as the number of strictly audited public open problems resolved. The strict opening number is 191.
 
 ## Next review deliverable
 
-Render this 30-second opening in the cloud at 1920 × 1080, 30 fps, H.264 with an AAC sound mix. Deliver a direct download and the exact data file used. Stop after this review cut. Continue into the one-hour film after the opening and data label are approved.
+Render only this 53-second opening in the cloud. Deliver the MP4 and the exact `opening-data-lock.json` used. Do not continue into the one-hour film until the curve, final claim and eleven-second hold are approved.
