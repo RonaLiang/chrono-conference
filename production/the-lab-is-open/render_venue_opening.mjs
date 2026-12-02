@@ -9,8 +9,10 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
 
-const WIDTH = 3840;
-const HEIGHT = 2160;
+const DESIGN_WIDTH = 3840;
+const DESIGN_HEIGHT = 2160;
+const WIDTH = 1280;
+const HEIGHT = 720;
 const FPS = 30;
 const FLIGHT_SECONDS = 6;
 const SCREEN_SECONDS = 4;
@@ -43,23 +45,23 @@ function ease(value) {
 }
 
 function cover(ctx, image, zoom = 1, panX = 0.5, panY = 0.5) {
-  const scale = Math.max(WIDTH / image.width, HEIGHT / image.height) * zoom;
+  const scale = Math.max(DESIGN_WIDTH / image.width, DESIGN_HEIGHT / image.height) * zoom;
   const w = image.width * scale;
   const h = image.height * scale;
-  const x = (WIDTH - w) * panX;
-  const y = (HEIGHT - h) * panY;
+  const x = (DESIGN_WIDTH - w) * panX;
+  const y = (DESIGN_HEIGHT - h) * panY;
   ctx.drawImage(image, x, y, w, h);
 }
 
 function stars(ctx, second) {
   ctx.fillStyle = '#010207';
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.fillRect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
   let seed = 0x4a17;
   for (let i = 0; i < 320; i += 1) {
     seed = (seed * 1664525 + 1013904223) >>> 0;
-    const x = (seed % WIDTH) + 18 * Math.sin(second * 0.18 + i);
+    const x = (seed % DESIGN_WIDTH) + 18 * Math.sin(second * 0.18 + i);
     seed = (seed * 1664525 + 1013904223) >>> 0;
-    const y = seed % HEIGHT;
+    const y = seed % DESIGN_HEIGHT;
     const radius = i % 29 === 0 ? 3.2 : i % 7 === 0 ? 1.8 : 0.9;
     ctx.globalAlpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(i * 2.7 + second * 1.4));
     ctx.fillStyle = i % 13 === 0 ? '#65b8ff' : '#f5fbff';
@@ -207,6 +209,7 @@ async function renderFlight(work, overview) {
   async function* frames() {
     for (let frame = 0; frame < FLIGHT_SECONDS * FPS; frame += 1) {
       const second = frame / FPS;
+      ctx.setTransform(WIDTH / DESIGN_WIDTH, 0, 0, HEIGHT / DESIGN_HEIGHT, 0, 0);
       if (second < 3.2) {
         stars(ctx, second);
         drawEarth(ctx, second);
@@ -215,13 +218,13 @@ async function renderFlight(work, overview) {
       } else {
         const local = (second - 3.2) / 2.8;
         ctx.fillStyle = '#020307';
-        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+        ctx.fillRect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
         cover(ctx, overview, 1.04 + local * 0.18, 0.72, 0.38);
-        const shade = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+        const shade = ctx.createLinearGradient(0, 0, 0, DESIGN_HEIGHT);
         shade.addColorStop(0, 'rgba(0,0,0,0.18)');
         shade.addColorStop(1, 'rgba(0,0,0,0.78)');
         ctx.fillStyle = shade;
-        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+        ctx.fillRect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
         const fadeIn = ease(local / 0.28);
         label(ctx, '8 MARINA BOULEVARD', 'CHRONOAI', 'THE SCREEN IS LIVE', fadeIn);
       }
@@ -249,11 +252,11 @@ async function main() {
 
   // Screen corners are measured on the repository's accepted 1440x714 entrance render,
   // after cover-scaling it to 3840x2160. The data film starts in the real cabinet-01
-  // panel, then dissolves to its native 4K frame without restarting the clock.
+  // panel, then dissolves to its native 720p frame without restarting the clock.
   const filter = [
-    '[1:v]scale=4356:2160,crop=3840:2160:258:0,setsar=1[room]',
-    `[2:v]trim=duration=${SCREEN_SECONDS},setpts=PTS-STARTPTS,scale=3840:2160,format=rgba,` +
-      'perspective=x0=704:y0=170:x1=2278:y1=502:x2=826:y2=2038:x3=2272:y3=1534:sense=destination[panel]',
+    '[1:v]scale=1452:720,crop=1280:720:86:0,setsar=1[room]',
+    `[2:v]trim=duration=${SCREEN_SECONDS},setpts=PTS-STARTPTS,scale=1280:720,format=rgba,` +
+      'perspective=x0=235:y0=57:x1=759:y1=167:x2=275:y2=679:x3=757:y3=511:sense=destination[panel]',
     '[room][panel]overlay=shortest=1,fps=30,settb=AVTB,setpts=PTS-STARTPTS[stage]',
     `[2:v]trim=duration=${SCREEN_SECONDS},fps=30,settb=AVTB,setpts=PTS-STARTPTS[chart0]`,
     `[stage][chart0]xfade=transition=fade:duration=0.65:offset=3.35,trim=duration=${SCREEN_SECONDS},setpts=PTS-STARTPTS[stagein]`,

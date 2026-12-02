@@ -77,20 +77,20 @@ jobs:
       - name: Validate the locked chart timelines
         run: |
           node production/the-lab-is-open/render_growth_opening.mjs --validate-only
-      - name: Render the 53-second 4K opening
+      - name: Render the 53-second 720p opening
         run: |
           node production/the-lab-is-open/render_growth_opening.mjs \
             --data creative/the-lab-is-open/opening-data-lock.json \
             --reference creative/the-lab-is-open/erdos-reference-lock.json \
-            --out build/launch-review/The-Lab-Is-Open-Growth-Opening-4K.mp4 \
+            --out build/launch-review/The-Lab-Is-Open-Growth-Opening-720p.mp4 \
             --keyframes build/launch-review/keyframes \
             --manifest build/launch-review/render-manifest.json \
-            --width 3840 --height 2160 --fps 30
+            --width 1280 --height 720 --fps 30
       - name: Verify the encoded file
         run: |
           ffprobe -v error \
             -show_entries format=duration:stream=index,codec_type,codec_name,width,height,pix_fmt,r_frame_rate,nb_frames,sample_rate \
-            -of json build/launch-review/The-Lab-Is-Open-Growth-Opening-4K.mp4 \
+            -of json build/launch-review/The-Lab-Is-Open-Growth-Opening-720p.mp4 \
             | tee build/launch-review/ffprobe.json
           python - <<'PY'
           import json
@@ -99,7 +99,7 @@ jobs:
           assert 53.45 <= float(probe['format']['duration']) <= 53.55, probe
           video = next(s for s in probe['streams'] if s['codec_type'] == 'video')
           audio = next(s for s in probe['streams'] if s['codec_type'] == 'audio')
-          assert (video['width'], video['height'], video['r_frame_rate']) == (3840, 2160, '30/1'), video
+          assert (video['width'], video['height'], video['r_frame_rate']) == (1280, 720, '30/1'), video
           assert video['codec_name'] == 'h264' and video['pix_fmt'] == 'yuv420p', video
           assert int(video.get('nb_frames', 1605)) == 1605, video
           assert audio['codec_name'] == 'aac' and audio['sample_rate'] == '48000', audio
@@ -109,7 +109,7 @@ jobs:
         with:
           name: the-lab-is-open-growth-opening-${{ github.run_number }}
           path: |
-            build/launch-review/The-Lab-Is-Open-Growth-Opening-4K.mp4
+            build/launch-review/The-Lab-Is-Open-Growth-Opening-720p.mp4
             build/launch-review/keyframes/*.png
             build/launch-review/render-manifest.json
             build/launch-review/ffprobe.json
@@ -122,11 +122,11 @@ jobs:
             creative/the-lab-is-open/erdos-reference-lock.json
           if-no-files-found: error
           retention-days: 14
-      - name: Hand the 4K chart film to the venue renderer
+      - name: Hand the 720p chart film to the venue renderer
         uses: actions/upload-artifact@v7
         with:
           name: the-lab-is-open-venue-source-${{ github.run_number }}
-          path: build/launch-review/The-Lab-Is-Open-Growth-Opening-4K.mp4
+          path: build/launch-review/The-Lab-Is-Open-Growth-Opening-720p.mp4
           if-no-files-found: error
           retention-days: 1
 
@@ -153,7 +153,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y ffmpeg fonts-dejavu-core
           npm ci --prefix production/the-lab-is-open --ignore-scripts --no-audit --no-fund
-      - name: Download the audited 4K chart film
+      - name: Download the audited 720p chart film
         uses: actions/download-artifact@v8
         with:
           name: the-lab-is-open-venue-source-${{ github.run_number }}
@@ -161,15 +161,15 @@ jobs:
       - name: Place the film inside the ChronoAI Marina Bay venue
         run: |
           node production/the-lab-is-open/render_venue_opening.mjs \
-            --chart build/launch-review/The-Lab-Is-Open-Growth-Opening-4K.mp4 \
+            --chart build/launch-review/The-Lab-Is-Open-Growth-Opening-720p.mp4 \
             --metaverse vendor/chrono-metaverse \
             --work build/launch-review/venue-keyframes \
-            --out build/launch-review/The-Lab-Is-Open-Marina-Bay-4K.mp4
+            --out build/launch-review/The-Lab-Is-Open-Marina-Bay-720p.mp4
       - name: Verify the venue film
         run: |
           ffprobe -v error \
             -show_entries format=duration:stream=index,codec_type,codec_name,width,height,pix_fmt,r_frame_rate,sample_rate \
-            -of json build/launch-review/The-Lab-Is-Open-Marina-Bay-4K.mp4 \
+            -of json build/launch-review/The-Lab-Is-Open-Marina-Bay-720p.mp4 \
             | tee build/launch-review/venue-ffprobe.json
           python - <<'PY'
           import json
@@ -178,7 +178,7 @@ jobs:
           assert 59.3 <= float(probe['format']['duration']) <= 59.7, probe
           video = next(s for s in probe['streams'] if s['codec_type'] == 'video')
           audio = next(s for s in probe['streams'] if s['codec_type'] == 'audio')
-          assert (video['width'], video['height'], video['r_frame_rate']) == (3840, 2160, '30/1'), video
+          assert (video['width'], video['height'], video['r_frame_rate']) == (1280, 720, '30/1'), video
           assert video['codec_name'] == 'h264' and video['pix_fmt'] == 'yuv420p', video
           assert audio['codec_name'] == 'aac' and audio['sample_rate'] == '48000', audio
           PY
@@ -187,7 +187,7 @@ jobs:
         with:
           name: the-lab-is-open-marina-bay-${{ github.run_number }}
           path: |
-            build/launch-review/The-Lab-Is-Open-Marina-Bay-4K.mp4
+            build/launch-review/The-Lab-Is-Open-Marina-Bay-720p.mp4
             build/launch-review/venue-keyframes/*.png
             build/launch-review/venue-ffprobe.json
           if-no-files-found: error
