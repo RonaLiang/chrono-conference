@@ -200,7 +200,7 @@ async function renderFlight(work, overview) {
   await writeFile(audio, synthFlightAudio());
   const ffmpeg = spawn('ffmpeg', [
     '-nostdin', '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', 'pipe:0',
-    '-i', audio, '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p',
+    '-i', audio, '-c:v', 'libx264', '-threads', '4', '-preset', 'ultrafast', '-crf', '16', '-pix_fmt', 'yuv420p',
     '-c:a', 'aac', '-b:a', '192k', '-t', String(FLIGHT_SECONDS), '-movflags', '+faststart', video,
   ], { stdio: ['pipe', 'inherit', 'inherit'] });
   const closed = once(ffmpeg, 'close');
@@ -266,7 +266,7 @@ async function main() {
   ].join(';');
   await run('ffmpeg', [
     '-nostdin', '-v', 'error', '-y', '-i', flight, '-loop', '1', '-t', String(SCREEN_SECONDS), '-i', entryPath, '-i', args.chart,
-    '-filter_complex', filter, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '13',
+    '-filter_complex', filter, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-threads', '4', '-preset', 'ultrafast', '-crf', '16',
     '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
     '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', args.out,
   ]);
