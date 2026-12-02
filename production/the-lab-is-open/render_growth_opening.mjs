@@ -334,6 +334,11 @@ function makeFrameRenderer(data, reference, width, height) {
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, width, height);
 
+    // Canvas text state persists across frames; reset it before drawing the
+    // header so the previous frame's right-aligned source note cannot distort
+    // tracked text on the next frame.
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#eef6f8';
     ctx.font = font(40, 'Chrono Sans Bold');
     drawTrackingText(ctx, 'OPEN PROBLEMS IN MATH — TWO PUBLIC RECORDS', 125 * sx, 94 * sy, 2.1 * S);
