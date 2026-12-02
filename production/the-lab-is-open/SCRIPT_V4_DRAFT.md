@@ -71,8 +71,8 @@ diagram. Do not begin with a paper title, formula or Lean code.
 
 Start with a wheel.
 
-Eighteen positions around the outside. Each position can be healthy or infected. A rule tells us
-how the state changes, step by step.
+Eighteen vertices in total: seventeen around the rim and one at the center. Each vertex can be
+healthy or infected. A rule tells us how the state changes, step by step.
 
 A published claim, translated into an exact statement, predicts that infection can persist on this
 wheel.

@@ -81,7 +81,7 @@ Negative prompt:
 
 ### May be generated
 
-- A clean physical wheel with 18 lights.
+- A clean physical wheel with 18 lights in total: 17 on the rim and one hub.
 - Candidate proof cards with no embedded words.
 - A red audit beam crossing a physical card.
 - A correction becoming a sealed skill package.
@@ -171,6 +171,7 @@ pass review.
 
 - `TIME`: `01:38–02:05`
 - `SOURCE`: `AI + EDIT`
+- `APPROVED PLATE`: `assets/generated/candidates-one-survivor.png`
 - `START FRAME`: dark physical table with hundreds of identical blank candidate cards.
 - `ACTION`: a red audit beam passes across the cards; most fall through slots in the table, five
   remain standing.
@@ -198,6 +199,7 @@ pass review.
 
 - `TIME`: `02:40–03:10`
 - `SOURCE`: `EDIT`
+- `APPROVED PLATE`: `assets/generated/candidates-three-survivors.png`
 - `START FRAME`: black.
 - `ACTION`: three cards enter one at a time.
 - `END FRAME`: all three remain visible.
@@ -212,14 +214,17 @@ pass review.
 
 - `TIME`: `03:10–03:30`
 - `SOURCE`: `AI → REAL COMPOSITE`
+- `APPROVED END FRAME`: `assets/generated/w18-keyframe.png`
+- `DETERMINISTIC RENDERER`: `render_w18_keyframe.mjs`
 - `START FRAME`: the one surviving candidate card.
-- `ACTION`: card rotates ninety degrees and becomes a clean physical wheel with 18 unlit nodes.
+- `ACTION`: card rotates ninety degrees and becomes a clean physical wheel with 18 unlit nodes in
+  total: 17 on the rim and one hub.
 - `END FRAME`: wheel centered on the real meeting-room table.
 - `OVERLAY`: `CAN INFECTION PERSIST?`
 - `PROMPT`: apply the style anchor; one blank white card on a dark table rotates and unfolds through
   mechanically plausible joints into a precise circular wheel with eighteen evenly spaced small
   lights, slow controlled camera, end centered and motionless, no text.
-- `ACCEPTANCE`: exactly 18 nodes are visible in the approved end frame; if node count mutates, use a
+- `ACCEPTANCE`: exactly 18 nodes are visible in the approved end frame—17 rim nodes plus one hub; if node count mutates, use a
   still transition rather than generated unfolding.
 
 ## Generation order

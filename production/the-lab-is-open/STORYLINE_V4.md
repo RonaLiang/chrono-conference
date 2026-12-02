@@ -117,7 +117,7 @@ formal-result count.
 Use one case, not a montage of eight mathematical subjects. The preferred case is the W18
 infection claim because its visual grammar is understandable without specialist notation:
 
-1. Draw a wheel with 18 outer positions and one simple state rule.
+1. Draw a wheel with 18 vertices in total: 17 on the rim and one hub, plus one simple state rule.
 2. State the encoded prediction in plain language: an infection can persist.
 3. Run the complete state counter from `0` to `262,144`.
 4. Show every allowed starting state reaching all-healthy by step `25`.
