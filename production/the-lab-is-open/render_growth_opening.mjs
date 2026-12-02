@@ -17,6 +17,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
 const DURATION = 53.5;
 const PIVOT_SECOND = 35.37;
+const BLUE_START_SECOND = 40.01;
 const FINAL_SECOND = 43.72;
 const Y_MAX = 1300;
 
@@ -67,6 +68,10 @@ function validateReference(reference) {
   const final = reference.samples.at(-1);
   if (final.screen_second !== FINAL_SECOND || final.year !== 2026 || final.total !== 333) {
     throw new Error('Reference final checkpoint changed');
+  }
+  const blueStart = reference.samples.find(point => point.screen_second === BLUE_START_SECOND);
+  if (!blueStart || blueStart.year !== 2026) {
+    throw new Error('Blue line must begin only when the shared calendar reaches 2026');
   }
   if (DURATION - FINAL_SECOND < 9.5) throw new Error('Reference final hold is too short');
 }
@@ -159,17 +164,17 @@ function makeBlueModel(data) {
     return point.ms;
   };
   const schedule = [
-    [0, firstMs],
-    [24.91, findTotal(26)],
-    [30.07, findTotal(68)],
-    [33.25, findTotal(95)],
-    [35.37, findTotal(305)],
-    [36.83, findTotal(461)],
-    [38.42, findTotal(663)],
-    [40.01, findTotal(878)],
-    [41.60, findTotal(984)],
-    [42.40, findTotal(1141)],
-    [43.10, findTotal(1228)],
+    [BLUE_START_SECOND, firstMs],
+    [40.35, findTotal(26)],
+    [40.70, findTotal(68)],
+    [41.00, findTotal(95)],
+    [41.35, findTotal(305)],
+    [41.70, findTotal(461)],
+    [42.00, findTotal(663)],
+    [42.30, findTotal(878)],
+    [42.60, findTotal(984)],
+    [42.90, findTotal(1141)],
+    [43.25, findTotal(1228)],
     [FINAL_SECOND, lastMs],
   ];
 
@@ -201,9 +206,9 @@ function makeBlueModel(data) {
     return { total: lerp(a.total, b.total, u), ms };
   }
 
-  const expected = [[0, 0], [24.91, 26], [30.07, 68], [33.25, 95], [35.37, 305],
-    [36.83, 461], [38.42, 663], [40.01, 878], [41.60, 984], [42.40, 1141],
-    [43.10, 1228], [43.72, 1231], [53.4, 1231]];
+  const expected = [[0, 0], [39.99, 0], [40.01, 0], [40.35, 26], [40.70, 68],
+    [41.00, 95], [41.35, 305], [41.70, 461], [42.00, 663], [42.30, 878],
+    [42.60, 984], [42.90, 1141], [43.25, 1228], [43.72, 1231], [53.4, 1231]];
   for (const [second, total] of expected) {
     if (Math.round(sampleAt(dataTimeAt(second)).total) !== total) throw new Error(`Timing marker failed at ${second}s`);
   }
@@ -263,7 +268,7 @@ function makeFrameRenderer(data, reference, width, height) {
   const WHITE = '#f4f7f9';
   const BLUE = '#42a5ff';
   const xForReferenceYear = year => lerp(chart.left, chart.right, (year - 1880) / (2026 - 1880));
-  const xForBlueTime = ms => lerp(chart.left, chart.right, (ms - blueModel.firstMs) / (blueModel.lastMs - blueModel.firstMs));
+  const xForBlueTime = () => xForReferenceYear(2026) - 8 * sx;
   const yFor = value => lerp(chart.bottom, chart.top, value / Y_MAX);
 
   function fillArea(points, xFor, color) {
@@ -321,7 +326,7 @@ function makeFrameRenderer(data, reference, width, height) {
     const referenceCounter = Math.round(referenceSample.total);
     const blueCounter = frozen ? data.current.total : Math.round(blueSample.total);
     const year = Math.round(referenceSample.year);
-    const blueReveal = lerp(0.30, 1, clamp((displaySecond - 30.07) / (PIVOT_SECOND - 30.07)));
+    const blueReveal = clamp((displaySecond - BLUE_START_SECOND) / 0.20);
 
     const blueVisible = [];
     for (let i = 0; i < blueModel.points.length; i += 1) {
@@ -357,7 +362,7 @@ function makeFrameRenderer(data, reference, width, height) {
     ctx.fillText('ATAREH REFERENCE VIDEO · 1880–2026', 190 * sx, 139 * sy);
     ctx.fillStyle = BLUE;
     ctx.fillRect(645 * sx, 132 * sy, 48 * sx, 3 * sy);
-    ctx.fillText('TRUERETURING PUBLIC LIBRARY · SEP 13–NOV 29, 2026', 707 * sx, 139 * sy);
+    ctx.fillText('TRUERETURING · 2026 PUBLIC-LIBRARY RELEASES', 707 * sx, 139 * sy);
 
     const eventLabel = referenceModel.eventAt(displaySecond);
     if (eventLabel) {
@@ -396,22 +401,12 @@ function makeFrameRenderer(data, reference, width, height) {
       ctx.fillText(String(tick), x, chart.bottom + 18 * sy);
     }
 
-    ctx.fillStyle = BLUE;
-    ctx.font = font(15, 'Chrono Mono Bold');
-    for (const tick of ticks) {
-      const ratio = (tick - 1880) / (2026 - 1880);
-      const x = xForReferenceYear(tick);
-      const ms = lerp(blueModel.firstMs, blueModel.lastMs, ratio);
-      ctx.fillText(formatDate(ms).replace(', 2026', ''), x, chart.bottom + 52 * sy);
-    }
-
     fillArea(referenceVisible, point => xForReferenceYear(point.year), 'rgba(244, 247, 249, 0.09)');
     strokeSeries(referenceVisible, point => xForReferenceYear(point.year), WHITE, 5, 14);
     drawEndpoint(referenceVisible.at(-1), point => xForReferenceYear(point.year), WHITE, 7, 20);
 
     ctx.save();
     ctx.globalAlpha = blueReveal;
-    fillArea(blueVisible, point => xForBlueTime(point.ms), 'rgba(66, 165, 255, 0.06)');
     strokeSeries(blueVisible, point => xForBlueTime(point.ms), BLUE, 6, 26);
     drawEndpoint(blueVisible.at(-1), point => xForBlueTime(point.ms), BLUE, 8, 28);
     ctx.restore();
@@ -441,7 +436,7 @@ function makeFrameRenderer(data, reference, width, height) {
     ctx.globalAlpha = blueReveal;
     ctx.fillStyle = BLUE;
     ctx.font = font(14, 'Chrono Mono Bold');
-    drawTrackingText(ctx, 'TRUERETURING', 1460 * sx, 628 * sy, 1.2 * S);
+    drawTrackingText(ctx, 'TRUERETURING · 2026', 1460 * sx, 628 * sy, 1.2 * S);
     ctx.font = font(frozen ? 96 : 86, 'Chrono Mono Bold');
     ctx.fillText(blueCounter.toLocaleString('en-US'), 1448 * sx, 736 * sy);
     ctx.restore();
@@ -455,20 +450,23 @@ function makeFrameRenderer(data, reference, width, height) {
       ctx.fillText('721 PROVED · 510 REFUTED', 1460 * sx, 816 * sy);
       ctx.fillStyle = '#82919a';
       ctx.font = font(15, 'Chrono Mono Bold');
-      ctx.fillText('LEAN-VERIFIED · PUBLICLY TRACEABLE', 1460 * sx, 852 * sy);
+      ctx.fillText('RECORDED SEP 16–NOV 29, 2026', 1460 * sx, 852 * sy);
     } else {
+      ctx.save();
+      ctx.globalAlpha = blueReveal;
       ctx.fillStyle = '#6f7e87';
       ctx.font = font(14, 'Chrono Mono');
       ctx.fillText(formatDate(cutoffMs), 1460 * sx, 774 * sy);
+      ctx.restore();
     }
 
     ctx.fillStyle = '#788791';
     ctx.font = font(18, 'Chrono Sans Bold');
     ctx.textAlign = 'center';
-    ctx.fillText('INDEPENDENT DATASETS · SAME COUNT SCALE · DIFFERENT TIME AXES', (chart.left + chart.right) / 2, 997 * sy);
+    ctx.fillText('INDEPENDENT DATASETS · ONE CALENDAR AXIS · BLUE BEGINS IN 2026', (chart.left + chart.right) / 2, 997 * sy);
     ctx.fillStyle = '#5f6e77';
     ctx.font = font(15, 'Chrono Sans');
-    ctx.fillText('Blue dates record public-library releases, not research completion dates.', (chart.left + chart.right) / 2, 1026 * sy);
+    ctx.fillText('Blue count: Sep–Nov 2026 public-library releases.', (chart.left + chart.right) / 2, 1026 * sy);
     return canvas;
   }
 
@@ -595,7 +593,9 @@ async function renderVideo(args, data, reference, renderer) {
         scope_label: reference.scope_label,
       },
     },
-    different_time_bases: true,
+    different_time_bases: false,
+    shared_calendar_axis: '1880–2026',
+    blue_begin_year: 2026,
     screen_claim: data.selection.screen_label,
     not_claimed: data.selection.not_claimed,
     current: data.current,
