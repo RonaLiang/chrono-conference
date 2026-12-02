@@ -17,14 +17,15 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
 const DURATION = 53.5;
 const PIVOT_SECOND = 35.37;
-const BLUE_START_SECOND = 40.01;
 const FINAL_SECOND = 43.72;
 const Y_MAX = 1300;
+const AXIS_START_MS = Date.parse('2025-08-31T00:00:00Z');
+const AXIS_END_MS = Date.parse('2026-11-29T23:59:59.999Z');
 
 function parseArgs(argv) {
   const args = {
     data: path.join(ROOT, 'creative/the-lab-is-open/opening-data-lock.json'),
-    reference: path.join(ROOT, 'creative/the-lab-is-open/atareh-reference-lock.json'),
+    reference: path.join(ROOT, 'creative/the-lab-is-open/erdos-reference-lock.json'),
     out: path.join(ROOT, 'build/launch-review/The-Lab-Is-Open-Growth-Opening.mp4'),
     keyframes: path.join(ROOT, 'build/launch-review/keyframes'),
     manifest: path.join(ROOT, 'build/launch-review/render-manifest.json'),
@@ -53,25 +54,29 @@ function parseArgs(argv) {
 }
 
 function validateReference(reference) {
-  if (reference.schema !== 'atareh-growth-video-reference.v1') throw new Error('Unexpected reference schema');
-  if (!Array.isArray(reference.samples) || reference.samples.length !== 14) throw new Error('Incomplete reference lock');
-  let previousSecond = -Infinity;
-  let previousYear = -Infinity;
+  if (reference.schema !== 'erdos-lean-solution-history.v1') throw new Error('Unexpected Erdős reference schema');
+  if (!reference.source || !reference.metric?.screen_label || !reference.scope
+      || !Array.isArray(reference.samples) || reference.samples.length < 2) {
+    throw new Error('Incomplete Erdős reference lock');
+  }
+  let previousTime = -Infinity;
   let previousTotal = -Infinity;
   for (const point of reference.samples) {
-    if (!(point.screen_second > previousSecond)) throw new Error('Reference sample times are not strictly increasing');
-    if (point.year < previousYear || point.total < previousTotal) throw new Error('Reference series is not cumulative');
-    previousSecond = point.screen_second;
-    previousYear = point.year;
-    previousTotal = point.total;
+    const stamp = Date.parse(point.date);
+    if (!Number.isFinite(stamp) || stamp <= previousTime) {
+      throw new Error('Erdős sample dates are not strictly increasing');
+    }
+    if (stamp < AXIS_START_MS || stamp > AXIS_END_MS) throw new Error('Erdős sample lies outside the shared calendar axis');
+    if (!Number.isInteger(point.lean_solved) || point.lean_solved < previousTotal) {
+      throw new Error('Erdős series is not cumulative');
+    }
+    if (!/^[0-9a-f]{40}$/.test(point.row_commit || '')) throw new Error('Erdős row commit is missing');
+    previousTime = stamp;
+    previousTotal = point.lean_solved;
   }
   const final = reference.samples.at(-1);
-  if (final.screen_second !== FINAL_SECOND || final.year !== 2026 || final.total !== 333) {
-    throw new Error('Reference final checkpoint changed');
-  }
-  const blueStart = reference.samples.find(point => point.screen_second === BLUE_START_SECOND);
-  if (!blueStart || blueStart.year !== 2026) {
-    throw new Error('Blue line must begin only when the shared calendar reaches 2026');
+  if (final.date.slice(0, 10) !== '2026-11-29' || final.lean_solved !== 435) {
+    throw new Error('Erdős final checkpoint changed');
   }
   if (DURATION - FINAL_SECOND < 9.5) throw new Error('Reference final hold is too short');
 }
@@ -154,47 +159,23 @@ function drawTrackingText(ctx, text, x, y, tracking) {
   }
 }
 
-function makeBlueModel(data) {
-  const points = data.series.map(point => ({ ...point, ms: Date.parse(point.captured_at_utc) }));
+function calendarTimeAt(screenSecond) {
+  if (screenSecond >= FINAL_SECOND) return AXIS_END_MS;
+  return lerp(AXIS_START_MS, AXIS_END_MS, clamp(screenSecond / FINAL_SECOND));
+}
+
+function screenTimeAt(ms) {
+  return clamp((ms - AXIS_START_MS) / (AXIS_END_MS - AXIS_START_MS)) * FINAL_SECOND;
+}
+
+function makeSeriesModel(rawPoints, dateKey, totalKey = point => point.total) {
+  const points = rawPoints.map(point => ({
+    ...point,
+    ms: Date.parse(dateKey(point)),
+    total: totalKey(point),
+  }));
   const firstMs = points[0].ms;
   const lastMs = points.at(-1).ms;
-  const findTotal = total => {
-    const point = points.find(item => item.total === total);
-    if (!point) throw new Error(`Approved ${total}-result marker is missing`);
-    return point.ms;
-  };
-  const schedule = [
-    [BLUE_START_SECOND, firstMs],
-    [40.35, findTotal(26)],
-    [40.70, findTotal(68)],
-    [41.00, findTotal(95)],
-    [41.35, findTotal(305)],
-    [41.70, findTotal(461)],
-    [42.00, findTotal(663)],
-    [42.30, findTotal(878)],
-    [42.60, findTotal(984)],
-    [42.90, findTotal(1141)],
-    [43.25, findTotal(1228)],
-    [FINAL_SECOND, lastMs],
-  ];
-
-  function interpolateSchedule(value, fromIndex, toIndex) {
-    if (value <= schedule[0][fromIndex]) return schedule[0][toIndex];
-    if (value >= schedule.at(-1)[fromIndex]) return schedule.at(-1)[toIndex];
-    const right = schedule.findIndex(item => item[fromIndex] >= value);
-    const a = schedule[right - 1];
-    const b = schedule[right];
-    return lerp(a[toIndex], b[toIndex], (value - a[fromIndex]) / (b[fromIndex] - a[fromIndex]));
-  }
-
-  function dataTimeAt(screenSecond) {
-    if (screenSecond >= FINAL_SECOND) return lastMs;
-    return interpolateSchedule(Math.max(0, screenSecond), 0, 1);
-  }
-
-  function screenTimeAt(ms) {
-    return interpolateSchedule(ms, 1, 0);
-  }
 
   function sampleAt(ms) {
     if (ms <= firstMs) return { total: points[0].total, ms: firstMs };
@@ -206,58 +187,27 @@ function makeBlueModel(data) {
     return { total: lerp(a.total, b.total, u), ms };
   }
 
-  const expected = [[0, 0], [39.99, 0], [40.01, 0], [40.35, 26], [40.70, 68],
-    [41.00, 95], [41.35, 305], [41.70, 461], [42.00, 663], [42.30, 878],
-    [42.60, 984], [42.90, 1141], [43.25, 1228], [43.72, 1231], [53.4, 1231]];
-  for (const [second, total] of expected) {
-    if (Math.round(sampleAt(dataTimeAt(second)).total) !== total) throw new Error(`Timing marker failed at ${second}s`);
-  }
-
-  return { points, firstMs, lastMs, schedule, dataTimeAt, screenTimeAt, sampleAt };
-}
-
-function makeReferenceModel(reference) {
-  const points = reference.samples.map(point => ({ ...point }));
-
-  function sampleAt(second) {
-    if (second <= points[0].screen_second) return { ...points[0] };
-    if (second >= FINAL_SECOND) return { ...points.at(-1) };
-    const right = points.findIndex(point => point.screen_second >= second);
-    const a = points[right - 1];
-    const b = points[right];
-    const u = (second - a.screen_second) / (b.screen_second - a.screen_second);
-    return {
-      screen_second: second,
-      year: lerp(a.year, b.year, u),
-      total: lerp(a.total, b.total, u),
-    };
-  }
-
-  function visibleAt(second) {
-    const visible = points.filter(point => point.screen_second <= second);
-    const sample = sampleAt(second);
+  function visibleAt(ms) {
+    if (ms < firstMs) return [];
+    const visible = points.filter(point => point.ms <= ms);
+    const sample = sampleAt(ms);
     const last = visible.at(-1);
-    if (!last || last.screen_second !== sample.screen_second) visible.push(sample);
+    if (last && last.ms !== sample.ms && ms < lastMs) visible.push(sample);
     return visible;
   }
 
-  function eventAt(second) {
-    return points.filter(point => point.event && point.screen_second <= second).at(-1)?.event || '';
-  }
-
   for (const point of points) {
-    const sample = sampleAt(point.screen_second);
-    if (Math.round(sample.year) !== point.year || Math.round(sample.total) !== point.total) {
-      throw new Error(`Reference timing marker failed at ${point.screen_second}s`);
+    if (Math.round(sampleAt(point.ms).total) !== point.total) {
+      throw new Error(`Series marker failed at ${dateKey(point)}`);
     }
   }
-  return { points, sampleAt, visibleAt, eventAt };
+  return { points, firstMs, lastMs, sampleAt, visibleAt, screenTimeAt };
 }
 
 function makeFrameRenderer(data, reference, width, height) {
   registerFonts();
-  const blueModel = makeBlueModel(data);
-  const referenceModel = makeReferenceModel(reference);
+  const blueModel = makeSeriesModel(data.series, point => point.captured_at_utc);
+  const referenceModel = makeSeriesModel(reference.samples, point => point.date, point => point.lean_solved);
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext('2d');
   const sx = width / 1920;
@@ -267,8 +217,8 @@ function makeFrameRenderer(data, reference, width, height) {
   const chart = { left: 125 * sx, top: 250 * sy, right: 1385 * sx, bottom: 860 * sy };
   const WHITE = '#f4f7f9';
   const BLUE = '#42a5ff';
-  const xForReferenceYear = year => lerp(chart.left, chart.right, (year - 1880) / (2026 - 1880));
-  const xForBlueTime = () => xForReferenceYear(2026) - 8 * sx;
+  const xForMs = ms => lerp(chart.left, chart.right, (ms - AXIS_START_MS) / (AXIS_END_MS - AXIS_START_MS));
+  const xForDatePoint = point => xForMs(point.ms);
   const yFor = value => lerp(chart.bottom, chart.top, value / Y_MAX);
 
   function fillArea(points, xFor, color) {
@@ -306,6 +256,7 @@ function makeFrameRenderer(data, reference, width, height) {
   }
 
   function drawEndpoint(point, xFor, color, radius, glow) {
+    if (!point) return;
     ctx.save();
     ctx.beginPath();
     ctx.arc(xFor(point), yFor(point.total), radius * S, 0, Math.PI * 2);
@@ -319,26 +270,14 @@ function makeFrameRenderer(data, reference, width, height) {
   function drawFrame(second) {
     const frozen = second >= FINAL_SECOND;
     const displaySecond = frozen ? FINAL_SECOND : Math.max(0, second);
-    const referenceSample = referenceModel.sampleAt(displaySecond);
-    const referenceVisible = referenceModel.visibleAt(displaySecond);
-    const cutoffMs = blueModel.dataTimeAt(displaySecond);
+    const cutoffMs = calendarTimeAt(displaySecond);
+    const referenceSample = referenceModel.sampleAt(cutoffMs);
+    const referenceVisible = referenceModel.visibleAt(cutoffMs);
     const blueSample = blueModel.sampleAt(cutoffMs);
+    const blueVisible = blueModel.visibleAt(cutoffMs);
     const referenceCounter = Math.round(referenceSample.total);
     const blueCounter = frozen ? data.current.total : Math.round(blueSample.total);
-    const year = Math.round(referenceSample.year);
-    const blueReveal = clamp((displaySecond - BLUE_START_SECOND) / 0.20);
-
-    const blueVisible = [];
-    for (let i = 0; i < blueModel.points.length; i += 1) {
-      const point = blueModel.points[i];
-      if (point.ms <= cutoffMs) blueVisible.push(point);
-      else {
-        const previous = blueModel.points[i - 1];
-        if (previous && cutoffMs > previous.ms) blueVisible.push({ ms: cutoffMs, total: blueSample.total });
-        break;
-      }
-    }
-    if (!blueVisible.length) blueVisible.push({ ms: blueModel.firstMs, total: 0 });
+    const blueReveal = cutoffMs >= blueModel.firstMs ? 1 : 0;
 
     ctx.clearRect(0, 0, width, height);
     const background = ctx.createRadialGradient(1050 * sx, 420 * sy, 80 * S, 1050 * sx, 420 * sy, 1100 * S);
@@ -355,21 +294,14 @@ function makeFrameRenderer(data, reference, width, height) {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#eef6f8';
     ctx.font = font(42, 'Chrono Sans Bold');
-    drawTrackingText(ctx, 'OPEN-PROBLEM RESOLUTIONS — TWO PUBLIC DATASETS', 125 * sx, 94 * sy, 1.8 * S);
-    ctx.font = font(16, 'Chrono Mono Bold');
+    drawTrackingText(ctx, 'FORMAL RESOLUTION RECORDS — TWO PUBLIC REPOSITORIES', 125 * sx, 94 * sy, 1.45 * S);
+    ctx.font = font(14, 'Chrono Mono Bold');
     ctx.fillStyle = WHITE;
     ctx.fillRect(128 * sx, 132 * sy, 48 * sx, 3 * sy);
-    ctx.fillText('ATAREH REFERENCE VIDEO · 1880–2026', 190 * sx, 139 * sy);
+    ctx.fillText('ERDŐS PROBLEMS DATABASE · LEAN-FORMALIZED SOLUTIONS', 190 * sx, 139 * sy);
     ctx.fillStyle = BLUE;
-    ctx.fillRect(645 * sx, 132 * sy, 48 * sx, 3 * sy);
-    ctx.fillText('TRUERETURING · 2026 PUBLIC-LIBRARY RELEASES', 707 * sx, 139 * sy);
-
-    const eventLabel = referenceModel.eventAt(displaySecond);
-    if (eventLabel) {
-      ctx.fillStyle = '#9aa6ad';
-      ctx.font = font(17, 'Chrono Mono');
-      ctx.fillText(eventLabel.toUpperCase(), 128 * sx, 211 * sy);
-    }
+    ctx.fillRect(820 * sx, 132 * sy, 48 * sx, 3 * sy);
+    ctx.fillText('TRUERETURING · FORMAL OPEN-PROBLEM RESOLUTIONS', 882 * sx, 139 * sy);
 
     ctx.strokeStyle = 'rgba(149, 169, 178, 0.14)';
     ctx.lineWidth = Math.max(1, S);
@@ -387,56 +319,63 @@ function makeFrameRenderer(data, reference, width, height) {
       ctx.fillText(value.toLocaleString('en-US'), chart.left - 22 * sx, y);
     }
 
-    const ticks = [1880, 1920, 1960, 2000, 2026];
+    const ticks = [
+      [AXIS_START_MS, 'AUG 31, 2025'],
+      [Date.parse('2026-01-01T00:00:00Z'), 'JAN 01, 2026'],
+      [Date.parse('2026-05-01T00:00:00Z'), 'MAY 01, 2026'],
+      [Date.parse('2026-09-01T00:00:00Z'), 'SEP 01, 2026'],
+      [AXIS_END_MS, 'NOV 29, 2026'],
+    ];
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.fillStyle = WHITE;
-    ctx.font = font(16, 'Chrono Mono Bold');
-    for (const tick of ticks) {
-      const x = xForReferenceYear(tick);
+    ctx.font = font(14, 'Chrono Mono Bold');
+    for (const [tick, label] of ticks) {
+      const x = xForMs(tick);
       ctx.beginPath();
       ctx.moveTo(x, chart.top);
       ctx.lineTo(x, chart.bottom);
       ctx.stroke();
-      ctx.fillText(String(tick), x, chart.bottom + 18 * sy);
+      ctx.fillText(label, x, chart.bottom + 18 * sy);
     }
 
-    fillArea(referenceVisible, point => xForReferenceYear(point.year), 'rgba(244, 247, 249, 0.09)');
-    strokeSeries(referenceVisible, point => xForReferenceYear(point.year), WHITE, 5, 14);
-    drawEndpoint(referenceVisible.at(-1), point => xForReferenceYear(point.year), WHITE, 7, 20);
+    fillArea(referenceVisible, xForDatePoint, 'rgba(244, 247, 249, 0.08)');
+    strokeSeries(referenceVisible, xForDatePoint, WHITE, 5, 14);
+    drawEndpoint(referenceVisible.at(-1), xForDatePoint, WHITE, 7, 20);
 
     ctx.save();
     ctx.globalAlpha = blueReveal;
-    strokeSeries(blueVisible, point => xForBlueTime(point.ms), BLUE, 6, 26);
-    drawEndpoint(blueVisible.at(-1), point => xForBlueTime(point.ms), BLUE, 8, 28);
+    fillArea(blueVisible, xForDatePoint, 'rgba(66, 165, 255, 0.10)');
+    strokeSeries(blueVisible, xForDatePoint, BLUE, 6, 26);
+    drawEndpoint(blueVisible.at(-1), xForDatePoint, BLUE, 8, 28);
     ctx.restore();
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#82919a';
     ctx.font = font(14, 'Chrono Mono Bold');
-    drawTrackingText(ctx, 'YEAR', 1460 * sx, 254 * sy, 1.5 * S);
+    drawTrackingText(ctx, 'REPOSITORY DATE', 1460 * sx, 254 * sy, 1.25 * S);
     ctx.fillStyle = '#eef6f8';
-    ctx.font = font(70, 'Chrono Mono Bold');
-    ctx.fillText(String(year), 1450 * sx, 338 * sy);
+    ctx.font = font(34, 'Chrono Mono Bold');
+    ctx.fillText(formatDate(cutoffMs), 1450 * sx, 324 * sy);
 
     ctx.fillStyle = '#82919a';
     ctx.font = font(14, 'Chrono Mono Bold');
-    drawTrackingText(ctx, 'ATAREH REFERENCE', 1460 * sx, 404 * sy, 1.2 * S);
+    drawTrackingText(ctx, 'ERDŐS · LEAN-FORMALIZED', 1460 * sx, 404 * sy, 1.0 * S);
     ctx.fillStyle = WHITE;
     ctx.font = font(frozen ? 112 : 94, 'Chrono Mono Bold');
     ctx.fillText(String(referenceCounter), 1448 * sx, 510 * sy);
     if (frozen) {
       ctx.fillStyle = '#c7d0d5';
       ctx.font = font(20, 'Chrono Sans Bold');
-      ctx.fillText(reference.final_callout, 1460 * sx, 548 * sy);
+      ctx.fillText('REPOSITORY RECORDS', 1460 * sx, 548 * sy);
     }
 
     ctx.save();
     ctx.globalAlpha = blueReveal;
     ctx.fillStyle = BLUE;
     ctx.font = font(14, 'Chrono Mono Bold');
-    drawTrackingText(ctx, 'TRUERETURING · 2026', 1460 * sx, 628 * sy, 1.2 * S);
+    drawTrackingText(ctx, 'TRUERETURING · FORMAL RESOLUTIONS', 1460 * sx, 628 * sy, 0.8 * S);
     ctx.font = font(frozen ? 96 : 86, 'Chrono Mono Bold');
     ctx.fillText(blueCounter.toLocaleString('en-US'), 1448 * sx, 736 * sy);
     ctx.restore();
@@ -463,10 +402,10 @@ function makeFrameRenderer(data, reference, width, height) {
     ctx.fillStyle = '#788791';
     ctx.font = font(18, 'Chrono Sans Bold');
     ctx.textAlign = 'center';
-    ctx.fillText('INDEPENDENT DATASETS · ONE CALENDAR AXIS · BLUE BEGINS IN 2026', (chart.left + chart.right) / 2, 997 * sy);
+    ctx.fillText('REPOSITORY RECORDS · NOT SOLUTION DATES · INDEPENDENT CORPORA', (chart.left + chart.right) / 2, 997 * sy);
     ctx.fillStyle = '#5f6e77';
-    ctx.font = font(15, 'Chrono Sans');
-    ctx.fillText('Blue count: Sep–Nov 2026 public-library releases.', (chart.left + chart.right) / 2, 1026 * sy);
+    ctx.font = font(14, 'Chrono Sans');
+    ctx.fillText('Sources: github.com/teorth/erdosproblems · trureturing.org/data/library-history.v1.json', (chart.left + chart.right) / 2, 1026 * sy);
     return canvas;
   }
 
@@ -587,15 +526,19 @@ async function renderVideo(args, data, reference, renderer) {
     final_hold_frame_sha256: keyframeHashes['frame-43p72s.png'],
     sources: {
       trureturing: data.source,
-      reference_video: {
-        url: reference.source_url,
-        duration_seconds: reference.duration_seconds,
-        scope_label: reference.scope_label,
+      historical_reference: {
+        source: reference.source,
+        metric: reference.metric,
+        scope: reference.scope,
       },
     },
     different_time_bases: false,
-    shared_calendar_axis: '1880–2026',
-    blue_begin_year: 2026,
+    shared_calendar_axis: {
+      start: '2025-08-31',
+      end: '2026-11-29',
+      basis: 'repository record date',
+    },
+    blue_begin_date: data.series[0].captured_at_utc,
     screen_claim: data.selection.screen_label,
     not_claimed: data.selection.not_claimed,
     current: data.current,
@@ -612,7 +555,7 @@ async function main() {
   const audit = validateData(data);
   validateReference(reference);
   console.log(`Data valid: ${data.current.total} = ${data.current.proved} proved + ${data.current.refuted} refuted; first recorded ${audit.firstRecordedAt}; release locked ${audit.releaseLockedAt}`);
-  console.log(`Reference valid: ${reference.samples.length} checkpoints; final ${reference.samples.at(-1).total} at ${FINAL_SECOND}s`);
+  console.log(`Reference valid: ${reference.samples.length} checkpoints; final ${reference.samples.at(-1).lean_solved} at ${reference.samples.at(-1).date}`);
   const renderer = makeFrameRenderer(data, reference, args.width, args.height);
   if (args.validateOnly) return;
   await renderVideo(args, data, reference, renderer);

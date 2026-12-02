@@ -1,0 +1,46 @@
+{
+  "schema": "erdos-lean-solution-history.v1",
+  "generated_for": "The Lab Is Open 53-second opening",
+  "source": {
+    "repository_url": "https://github.com/teorth/erdosproblems",
+    "statistics_history_url": "https://raw.githubusercontent.com/teorth/erdosproblems/5b5a9d2e7a22f04d66590a1a666d89fa15043d7c/data/statistics_history.csv",
+    "repository_commit": "5b5a9d2e7a22f04d66590a1a666d89fa15043d7c",
+    "statistics_history_git_blob": "d022adc0a9d7202e0b27f8748a130b65f7191f12",
+    "statistics_history_sha256": "sha256:f42a66a728d981773c471197c4c4ce3c04ad6e01cd66adb44045143137633226",
+    "statistics_history_size_bytes": 217681
+  },
+  "metric": {
+    "field": "lean_solved",
+    "screen_label": "ERDOS PROBLEMS · LEAN-FORMALIZED SOLUTIONS",
+    "definition": "Entries in the pinned public Erdos Problems repository whose solution is recorded as formalized in Lean."
+  },
+  "scope": {
+    "repository_record_dates_not_solution_dates": true,
+    "independent_corpus_not_benchmark": true,
+    "boundary": "Each sample is the last aggregate record written to the pinned repository history in that calendar month. The dates are repository-record dates, not the dates when the mathematical problems were solved, formalized or published.",
+    "comparison_note": "The Erdos Problems catalogue and the TrueTuring public library are independent corpora with different inclusion rules. The series is context, not a human-versus-AI or system-performance benchmark.",
+    "not_claimed": [
+      "This is not a worldwide census of solved open problems.",
+      "A rise in the series does not imply that the underlying problems were solved during that month.",
+      "The series is not a semantic crosswalk to TrueTuring records and must not be used to calculate a speedup ratio."
+    ]
+  },
+  "samples": [
+    {"date": "2025-08-31T21:19:42-07:00", "lean_solved": 0, "row_commit": "3032dc5a9cf6793c4af5c7ac6b787ed2a02b1258"},
+    {"date": "2025-09-30T11:49:55+00:00", "lean_solved": 3, "row_commit": "6da7146ee659342de91afdb5c0fb1ead663504d4"},
+    {"date": "2025-10-31T16:48:17-07:00", "lean_solved": 4, "row_commit": "3ba22f3c1c7fbe44a60c0ca2a91413387e501880"},
+    {"date": "2025-11-29T11:13:17-08:00", "lean_solved": 16, "row_commit": "c64874525134b77b3a5a9d02ba0181c373613917"},
+    {"date": "2025-12-31T21:13:18+00:00", "lean_solved": 38, "row_commit": "c88be23fd9d0d435cc0f403b5b27c9f6f58a51b7"},
+    {"date": "2026-01-31T16:48:39+00:00", "lean_solved": 69, "row_commit": "583530cef7008726aca05059464b5ef2c618d811"},
+    {"date": "2026-02-28T22:32:33+00:00", "lean_solved": 110, "row_commit": "55f3aeced4326004fd5f8492ff21e25ccd82286c"},
+    {"date": "2026-03-31T17:13:23+00:00", "lean_solved": 124, "row_commit": "739ecbbb700896ac189edccc6284a2761037b98c"},
+    {"date": "2026-04-30T15:17:55+00:00", "lean_solved": 167, "row_commit": "4aab8b43f37c8ef5c53471e981fdedfbf7c5450c"},
+    {"date": "2026-05-31T20:15:20+00:00", "lean_solved": 186, "row_commit": "afacaaacc07d80541d0bbcb9f6371c8e35eddbae"},
+    {"date": "2026-06-30T09:49:05+00:00", "lean_solved": 199, "row_commit": "1bdfdbf20b91eb169850c35567a4ec57e3de529c"},
+    {"date": "2026-07-31T06:46:08+00:00", "lean_solved": 207, "row_commit": "d031865128a7ddccd85e8099f0f818211cfc9a41"},
+    {"date": "2026-08-31T12:16:21+00:00", "lean_solved": 292, "row_commit": "7b7132c41e2fd887bf46a3627e9723906c12869f"},
+    {"date": "2026-09-28T09:50:12+00:00", "lean_solved": 317, "row_commit": "6754c649e41328f461412eb1d08ea72f1d4bb5d1"},
+    {"date": "2026-10-29T23:44:56+00:00", "lean_solved": 318, "row_commit": "c2f3826aea2f45efb86cb3d6b869538ef4ae38df"},
+    {"date": "2026-11-29T15:36:33+00:00", "lean_solved": 435, "row_commit": "618898d8949f8a52b5a768cdb47e2966fa0319e2"}
+  ]
+}

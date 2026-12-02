@@ -6,7 +6,8 @@ on:
     paths:
       - 'creative/the-lab-is-open/CURRENT_OPENING.md'
       - 'creative/the-lab-is-open/opening-data-lock.json'
-      - 'creative/the-lab-is-open/atareh-reference-lock.json'
+      - 'creative/the-lab-is-open/erdos-reference-lock.json'
+      - 'production/the-lab-is-open/audit_erdos_reference.mjs'
       - 'production/the-lab-is-open/audit_trureturing_snapshot.mjs'
       - 'production/the-lab-is-open/render_growth_opening.mjs'
       - 'production/the-lab-is-open/package.json'
@@ -17,7 +18,8 @@ on:
     paths:
       - 'creative/the-lab-is-open/CURRENT_OPENING.md'
       - 'creative/the-lab-is-open/opening-data-lock.json'
-      - 'creative/the-lab-is-open/atareh-reference-lock.json'
+      - 'creative/the-lab-is-open/erdos-reference-lock.json'
+      - 'production/the-lab-is-open/audit_erdos_reference.mjs'
       - 'production/the-lab-is-open/audit_trureturing_snapshot.mjs'
       - 'production/the-lab-is-open/render_growth_opening.mjs'
       - 'production/the-lab-is-open/package.json'
@@ -60,6 +62,16 @@ jobs:
             --lock creative/the-lab-is-open/opening-data-lock.json \
             --summary build/launch-review/data-audit-summary.json \
             --records build/launch-review/opening-records.csv
+      - name: Audit the locked Erdős reference
+        run: |
+          ERDOS_SNAPSHOT_URL="$(node -p 'JSON.parse(require("fs").readFileSync("creative/the-lab-is-open/erdos-reference-lock.json", "utf8")).source.statistics_history_url')"
+          curl --fail --location --retry 3 --silent --show-error \
+            "$ERDOS_SNAPSHOT_URL" \
+            --output build/launch-review/erdos-statistics-history.csv
+          node production/the-lab-is-open/audit_erdos_reference.mjs \
+            --lock creative/the-lab-is-open/erdos-reference-lock.json \
+            --snapshot build/launch-review/erdos-statistics-history.csv \
+            --output-dir build/launch-review
       - name: Validate the locked chart timelines
         run: |
           node production/the-lab-is-open/render_growth_opening.mjs --validate-only
@@ -67,7 +79,7 @@ jobs:
         run: |
           node production/the-lab-is-open/render_growth_opening.mjs \
             --data creative/the-lab-is-open/opening-data-lock.json \
-            --reference creative/the-lab-is-open/atareh-reference-lock.json \
+            --reference creative/the-lab-is-open/erdos-reference-lock.json \
             --out build/launch-review/The-Lab-Is-Open-Growth-Opening-4K.mp4 \
             --keyframes build/launch-review/keyframes \
             --manifest build/launch-review/render-manifest.json \
@@ -101,5 +113,10 @@ jobs:
             build/launch-review/ffprobe.json
             build/launch-review/data-audit-summary.json
             build/launch-review/opening-records.csv
+            build/launch-review/erdos-reference-audit-summary.json
+            build/launch-review/erdos-reference-series.csv
+            build/launch-review/erdos-statistics-history.csv
+            creative/the-lab-is-open/opening-data-lock.json
+            creative/the-lab-is-open/erdos-reference-lock.json
           if-no-files-found: error
           retention-days: 14

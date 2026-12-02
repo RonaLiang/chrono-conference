@@ -3,9 +3,9 @@
 ## Current 53-second growth opening
 
 `render_growth_opening.mjs` is the isolated renderer for the approved opening. It reads the locked
-TrueTuring series and the separately locked atareh reference checkpoints; it does not read the rehearsal show, old scenes,
-product plates, venue images or TTS assets. The workflow **The Lab Is Open – growth opening** renders
-a native 3840 × 2160, 30 fps, 53.5-second MP4 and attaches the film, review frames, a data-audit summary and the selected-record CSV.
+TrueTuring series and the separately locked public Erdős Problems repository history; it does not read the rehearsal show,
+old scenes, product plates, venue images or TTS assets. The workflow **The Lab Is Open – growth opening** audits both locks,
+renders a native 3840 × 2160, 30 fps, 53.5-second MP4 and attaches the film, review frames, both audit summaries and both CSV exports.
 
 ```sh
 npm ci --prefix production/the-lab-is-open --ignore-scripts
@@ -14,13 +14,28 @@ node --max-old-space-size=2048 production/the-lab-is-open/audit_trureturing_snap
   --lock creative/the-lab-is-open/opening-data-lock.json \
   --summary <audit-summary.json> \
   --records <opening-records.csv>
+node production/the-lab-is-open/audit_erdos_reference.mjs \
+  --lock creative/the-lab-is-open/erdos-reference-lock.json \
+  --snapshot <pinned-statistics-history.csv> \
+  --output-dir <audit-output-directory>
 node production/the-lab-is-open/render_growth_opening.mjs --validate-only
 node production/the-lab-is-open/render_growth_opening.mjs
 ```
 
-The fixed `0–1,300` chart reproduces the white 333-result reference rhythm and overlays a blue
-TrueTuring series that reaches 1,231 by 00:43.72. Both use the single `1880–2026` calendar axis. Blue is absent before the reference reaches 2026 at 00:40.01, then climbs vertically at the far-right 2026 position; the Sep–Nov release dates are shown only as supporting text, never stretched across the historical axis. The blue headline means exactly: distinct external named open-problem claims carrying the repository's `open-problem-resolution` admission basis, with proved/refuted results and frozen Lean verification. The automated audit also requires distinct slugs, source digests and declaration GIDs. It is not a semantic crosswalk to the reference video's 333-item set. Both lines remain visually frozen through 00:53.50. Audio is generated programmatically; there is no
-voiceover or copyrighted music.
+The fixed `0–1,300` chart uses one real calendar axis from `2025-08-31` through `2026-11-29`.
+The white series is the public Erdős Problems repository's `lean_solved` history: 16 monthly
+repository records rising from 0 to 435. The blue TrueTuring series begins only at its first record,
+`2026-09-13 · 0`, and reaches 1,231 by `2026-11-29`. The blue headline means exactly: distinct
+external named open-problem claims carrying the repository's `open-problem-resolution` admission
+basis, with proved/refuted results and frozen Lean verification. The TrueTuring audit also requires
+distinct slugs, source digests and declaration GIDs.
+
+Dates on both lines are repository-record dates, not dates when the underlying mathematics was
+solved, formalized or published. The Erdős catalogue and TrueTuring library are independent corpora
+with different inclusion rules; the overlay supplies context and is not a human-versus-AI or
+system-performance benchmark. The counts must not be added, divided into a speedup ratio or treated
+as a semantic crosswalk. Both lines remain visually frozen from 00:43.72 through 00:53.50. Audio is
+generated programmatically; there is no voiceover or copyrighted music.
 
 ## Rejected V3 rehearsal
 
