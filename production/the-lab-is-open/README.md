@@ -18,8 +18,8 @@ node production/the-lab-is-open/render_growth_opening.mjs --validate-only
 node production/the-lab-is-open/render_growth_opening.mjs
 ```
 
-The fixed `0–350` chart reproduces the white 333-result reference rhythm and overlays a blue
-trureturing series that reaches 191 by 00:43.72. The white year row and blue snapshot-date row make the independent time bases explicit. The blue headline means exactly: unique records whose Motivation carries `open-problem-resolution`, whose result is proved or refuted, whose public URL is present, and whose Lean verification is frozen. It is not a semantic crosswalk to the reference video's 333-item set. Both lines remain visually frozen through 00:53.50. Audio is generated programmatically; there is no
+The fixed `0–1,300` chart reproduces the white 333-result reference rhythm and overlays a blue
+TrueTuring series that reaches 1,231 by 00:43.72. The white year row and blue release-date row make the independent time bases explicit. The blue headline means exactly: distinct external named open-problem claims carrying the repository's `open-problem-resolution` admission basis, with proved/refuted results and frozen Lean verification. The automated audit also requires distinct slugs, source digests and declaration GIDs. It is not a semantic crosswalk to the reference video's 333-item set. Both lines remain visually frozen through 00:53.50. Audio is generated programmatically; there is no
 voiceover or copyrighted music.
 
 ## Rejected V3 rehearsal

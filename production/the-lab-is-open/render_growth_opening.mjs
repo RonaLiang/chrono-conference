@@ -18,7 +18,7 @@ const ROOT = path.resolve(HERE, '../..');
 const DURATION = 53.5;
 const PIVOT_SECOND = 35.37;
 const FINAL_SECOND = 43.72;
-const Y_MAX = 350;
+const Y_MAX = 1300;
 
 function parseArgs(argv) {
   const args = {
@@ -74,13 +74,13 @@ function validateReference(reference) {
 function validateData(data) {
   if (data.schema !== 'trureturing-open-problem-growth.v1') throw new Error('Unexpected data schema');
   const { current, series, source } = data;
-  if (!current || !source || !Array.isArray(series) || series.length !== 26) throw new Error('Incomplete data lock');
-  if (current.total !== 191 || current.proved !== 155 || current.refuted !== 36) throw new Error('Headline data changed');
+  if (!current || !source || !Array.isArray(series) || series.length !== 13) throw new Error('Incomplete data lock');
+  if (current.total !== 1231 || current.proved !== 721 || current.refuted !== 510) throw new Error('Headline data changed');
   if (current.total !== current.proved + current.refuted) throw new Error('Headline totals do not balance');
   if (source.problem_records !== 2397 || source.resolved_formal_results !== 2364) {
     throw new Error('Whole-snapshot audit totals changed');
   }
-  if (data.selection?.screen_label !== 'tagged + public + Lean-frozen open-problem-resolution records') {
+  if (data.selection?.screen_label !== 'external named open-problem claims with frozen Lean resolutions') {
     throw new Error('Screen claim boundary changed');
   }
   if (source.source_commit !== series.at(-1).source_commit) throw new Error('Last point does not match source commit');
@@ -96,9 +96,13 @@ function validateData(data) {
     previousTotal = point.total;
   }
   if (series[0].total !== 0 || series.at(-1).total !== current.total) throw new Error('Series endpoints changed');
-  const elapsed = (Date.parse(current.last_captured_at_utc) - Date.parse(current.first_captured_at_utc)) / 86_400_000;
-  if (!(elapsed > 88 && elapsed < 89)) throw new Error('Elapsed-time claim changed');
-  return { elapsed };
+  if (Date.parse(current.first_recorded_at_utc) !== Date.parse(series[1].captured_at_utc)) {
+    throw new Error('First recorded point changed');
+  }
+  if (Date.parse(current.release_locked_at_utc) !== Date.parse(series.at(-1).captured_at_utc)) {
+    throw new Error('Release lock timestamp changed');
+  }
+  return { firstRecordedAt: current.first_recorded_at_utc, releaseLockedAt: current.release_locked_at_utc };
 }
 
 function registerFonts() {
@@ -156,17 +160,16 @@ function makeBlueModel(data) {
   };
   const schedule = [
     [0, firstMs],
-    [30.07, findTotal(28)],
-    [31.20, findTotal(40)],
-    [32.20, findTotal(56)],
-    [33.25, findTotal(68)],
-    [35.37, findTotal(103)],
-    [36.00, findTotal(108)],
-    [36.83, findTotal(120)],
-    [38.42, findTotal(134)],
-    [39.20, findTotal(149)],
-    [40.01, findTotal(175)],
-    [41.60, findTotal(188)],
+    [24.91, findTotal(26)],
+    [30.07, findTotal(68)],
+    [33.25, findTotal(95)],
+    [35.37, findTotal(305)],
+    [36.83, findTotal(461)],
+    [38.42, findTotal(663)],
+    [40.01, findTotal(878)],
+    [41.60, findTotal(984)],
+    [42.40, findTotal(1141)],
+    [43.10, findTotal(1228)],
     [FINAL_SECOND, lastMs],
   ];
 
@@ -198,9 +201,9 @@ function makeBlueModel(data) {
     return { total: lerp(a.total, b.total, u), ms };
   }
 
-  const expected = [[0, 0], [30.07, 28], [31.20, 40], [32.20, 56], [33.25, 68], [35.37, 103],
-    [36.00, 108], [36.83, 120], [38.42, 134], [39.20, 149], [40.01, 175], [41.60, 188],
-    [43.72, 191], [53.4, 191]];
+  const expected = [[0, 0], [24.91, 26], [30.07, 68], [33.25, 95], [35.37, 305],
+    [36.83, 461], [38.42, 663], [40.01, 878], [41.60, 984], [42.40, 1141],
+    [43.10, 1228], [43.72, 1231], [53.4, 1231]];
   for (const [second, total] of expected) {
     if (Math.round(sampleAt(dataTimeAt(second)).total) !== total) throw new Error(`Timing marker failed at ${second}s`);
   }
@@ -354,7 +357,7 @@ function makeFrameRenderer(data, reference, width, height) {
     ctx.fillText('ATAREH REFERENCE VIDEO · 1880–2026', 190 * sx, 139 * sy);
     ctx.fillStyle = BLUE;
     ctx.fillRect(645 * sx, 132 * sy, 48 * sx, 3 * sy);
-    ctx.fillText('TRUERETURING SNAPSHOTS · SEP–NOV 2026', 707 * sx, 139 * sy);
+    ctx.fillText('TRUERETURING PUBLIC LIBRARY · SEP 13–NOV 29, 2026', 707 * sx, 139 * sy);
 
     const eventLabel = referenceModel.eventAt(displaySecond);
     if (eventLabel) {
@@ -376,7 +379,7 @@ function makeFrameRenderer(data, reference, width, height) {
       ctx.moveTo(chart.left, y);
       ctx.lineTo(chart.right, y);
       ctx.stroke();
-      ctx.fillText(String(value), chart.left - 22 * sx, y);
+      ctx.fillText(value.toLocaleString('en-US'), chart.left - 22 * sx, y);
     }
 
     const ticks = [1880, 1920, 1960, 2000, 2026];
@@ -439,20 +442,20 @@ function makeFrameRenderer(data, reference, width, height) {
     ctx.fillStyle = BLUE;
     ctx.font = font(14, 'Chrono Mono Bold');
     drawTrackingText(ctx, 'TRUERETURING', 1460 * sx, 628 * sy, 1.2 * S);
-    ctx.font = font(frozen ? 112 : 94, 'Chrono Mono Bold');
-    ctx.fillText(String(blueCounter), 1448 * sx, 736 * sy);
+    ctx.font = font(frozen ? 96 : 86, 'Chrono Mono Bold');
+    ctx.fillText(blueCounter.toLocaleString('en-US'), 1448 * sx, 736 * sy);
     ctx.restore();
 
     if (frozen) {
       ctx.fillStyle = BLUE;
       ctx.font = font(20, 'Chrono Sans Bold');
-      ctx.fillText('89 DAYS · PUBLIC RECORD', 1460 * sx, 774 * sy);
+      ctx.fillText('OPEN-PROBLEM CLAIMS', 1460 * sx, 774 * sy);
       ctx.fillStyle = '#a7b4bb';
       ctx.font = font(17, 'Chrono Mono Bold');
-      ctx.fillText('155 PROVED · 36 REFUTED', 1460 * sx, 816 * sy);
+      ctx.fillText('721 PROVED · 510 REFUTED', 1460 * sx, 816 * sy);
       ctx.fillStyle = '#82919a';
       ctx.font = font(15, 'Chrono Mono Bold');
-      ctx.fillText('TAGGED · PUBLIC · LEAN-FROZEN', 1460 * sx, 852 * sy);
+      ctx.fillText('LEAN-VERIFIED · PUBLICLY TRACEABLE', 1460 * sx, 852 * sy);
     } else {
       ctx.fillStyle = '#6f7e87';
       ctx.font = font(14, 'Chrono Mono');
@@ -462,10 +465,10 @@ function makeFrameRenderer(data, reference, width, height) {
     ctx.fillStyle = '#788791';
     ctx.font = font(18, 'Chrono Sans Bold');
     ctx.textAlign = 'center';
-    ctx.fillText('SAME COUNT SCALE · INDEPENDENT DATASETS AND TIME SCALES', (chart.left + chart.right) / 2, 997 * sy);
+    ctx.fillText('INDEPENDENT DATASETS · SAME COUNT SCALE · DIFFERENT TIME AXES', (chart.left + chart.right) / 2, 997 * sy);
     ctx.fillStyle = '#5f6e77';
     ctx.font = font(15, 'Chrono Sans');
-    ctx.fillText('Snapshot dates record public-library appearance, not research completion.', (chart.left + chart.right) / 2, 1026 * sy);
+    ctx.fillText('Blue dates record public-library releases, not research completion dates.', (chart.left + chart.right) / 2, 1026 * sy);
     return canvas;
   }
 
