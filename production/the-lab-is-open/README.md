@@ -1,4 +1,16 @@
-# The Lab Is Open. — review renderers
+# The Lab Is Open. — launch film
+
+## Canonical one-hour story
+
+[`STORYLINE_V4.md`](STORYLINE_V4.md) is the current narrative source of truth. It begins with the
+audited growth opening, then follows one public question through candidate answers, rejection,
+verification, reusable skills and a public record. NyxID, NyxBot, Ornn and the heca preview enter
+only when that research journey creates a concrete need.
+
+The V4 broadcast has no Donna, flowers, seat-count sequence, media Q&A or five-layer feature-list
+lecture. The existing `show.json` is the rejected V3 rehearsal and must not be treated as the
+approved one-hour script. It remains in the branch only as a source record until the V4 spoken
+script and genuine screen captures replace it.
 
 ## Current 53-second growth opening
 
@@ -37,9 +49,12 @@ system-performance benchmark. The counts must not be added, divided into a speed
 as a semantic crosswalk. Both lines remain visually frozen from 00:43.72 through 00:53.50. Audio is
 generated programmatically; there is no voiceover or copyrighted music.
 
-## Rejected V3 rehearsal
+## Rejected V3 rehearsal — reference only
 
-Edit `show.json` to change the film. The 24 scenes cover the planned 60-minute event. Each scene contains its show slot, picture brief, spoken English sentences, Chinese translations and the pictured headline. The MP4 uses English voice and English captions. Its duration follows the recorded voice and the short edit pauses. Demonstration slots in the director's plan still need their screen recordings for the broadcast edit.
+Do not extend `show.json` as the approved story. Its 24 scenes are retained as evidence and source
+material for the old rehearsal. V4 deliberately replaces its puzzle-first opening, product-list
+structure, host-character material and Q&A ending. Demonstration slots still require genuine
+screen recordings before the broadcast edit.
 
 The workflow **The Lab Is Open – review film** attaches a playable MP4 when an edit lands on `dev` or opens or updates a pull request targeting `dev`. Open the run and download its artifact. A manual run can render just one scene by ID, for example `venue`. The review workflow uses read-only repository permissions and writes its output as a run artifact. The existing Pages and Release pipelines have their own publishing steps.
 
