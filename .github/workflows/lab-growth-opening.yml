@@ -1,0 +1,86 @@
+name: The Lab Is Open – growth opening
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - 'creative/the-lab-is-open/CURRENT_OPENING.md'
+      - 'creative/the-lab-is-open/opening-data-lock.json'
+      - 'production/the-lab-is-open/render_growth_opening.mjs'
+      - 'production/the-lab-is-open/package.json'
+      - 'production/the-lab-is-open/package-lock.json'
+      - '.github/workflows/lab-growth-opening.yml'
+  pull_request:
+    branches: [dev]
+    paths:
+      - 'creative/the-lab-is-open/CURRENT_OPENING.md'
+      - 'creative/the-lab-is-open/opening-data-lock.json'
+      - 'production/the-lab-is-open/render_growth_opening.mjs'
+      - 'production/the-lab-is-open/package.json'
+      - 'production/the-lab-is-open/package-lock.json'
+      - '.github/workflows/lab-growth-opening.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-growth-opening-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Install the isolated chart renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          npm ci --prefix production/the-lab-is-open --ignore-scripts --no-audit --no-fund
+      - name: Validate the locked research data
+        run: |
+          node production/the-lab-is-open/render_growth_opening.mjs --validate-only
+      - name: Render the 53-second opening
+        run: |
+          node production/the-lab-is-open/render_growth_opening.mjs \
+            --data creative/the-lab-is-open/opening-data-lock.json \
+            --out build/launch-review/The-Lab-Is-Open-Growth-Opening.mp4 \
+            --keyframes build/launch-review/keyframes \
+            --manifest build/launch-review/render-manifest.json \
+            --width 1920 --height 1080 --fps 30
+      - name: Verify the encoded file
+        run: |
+          ffprobe -v error \
+            -show_entries format=duration:stream=index,codec_type,codec_name,width,height,pix_fmt,r_frame_rate,nb_frames,sample_rate \
+            -of json build/launch-review/The-Lab-Is-Open-Growth-Opening.mp4 \
+            | tee build/launch-review/ffprobe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          probe = json.loads(Path('build/launch-review/ffprobe.json').read_text())
+          assert 52.95 <= float(probe['format']['duration']) <= 53.05, probe
+          video = next(s for s in probe['streams'] if s['codec_type'] == 'video')
+          audio = next(s for s in probe['streams'] if s['codec_type'] == 'audio')
+          assert (video['width'], video['height'], video['r_frame_rate']) == (1920, 1080, '30/1'), video
+          assert video['codec_name'] == 'h264' and video['pix_fmt'] == 'yuv420p', video
+          assert int(video.get('nb_frames', 1590)) == 1590, video
+          assert audio['codec_name'] == 'aac' and audio['sample_rate'] == '48000', audio
+          PY
+      - name: Attach the MP4 and review evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: the-lab-is-open-growth-opening-${{ github.run_number }}
+          path: |
+            build/launch-review/The-Lab-Is-Open-Growth-Opening.mp4
+            build/launch-review/keyframes/*.png
+            build/launch-review/render-manifest.json
+            build/launch-review/ffprobe.json
+          if-no-files-found: error
+          retention-days: 14

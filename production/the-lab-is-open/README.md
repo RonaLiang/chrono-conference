@@ -1,4 +1,23 @@
-# The Lab Is Open. — V3 rehearsal
+# The Lab Is Open. — review renderers
+
+## Current 53-second growth opening
+
+`render_growth_opening.mjs` is the isolated renderer for the approved opening. It reads only
+`creative/the-lab-is-open/opening-data-lock.json`; it does not read the rehearsal show, old scenes,
+product plates, venue images or TTS assets. The workflow **The Lab Is Open – growth opening** renders
+a 1920 × 1080, 30 fps, 53-second MP4 and attaches the film, four review frames and its audit files.
+
+```sh
+npm ci --prefix production/the-lab-is-open --ignore-scripts
+node production/the-lab-is-open/render_growth_opening.mjs --validate-only
+node production/the-lab-is-open/render_growth_opening.mjs
+```
+
+The chart grows from 0 to 28 during the first 30 seconds, accelerates to 191 by 00:42 and remains
+visually frozen for the final eleven seconds. Audio is generated programmatically; there is no
+voiceover or copyrighted music.
+
+## Rejected V3 rehearsal
 
 Edit `show.json` to change the film. The 24 scenes cover the planned 60-minute event. Each scene contains its show slot, picture brief, spoken English sentences, Chinese translations and the pictured headline. The MP4 uses English voice and English captions. Its duration follows the recorded voice and the short edit pauses. Demonstration slots in the director's plan still need their screen recordings for the broadcast edit.
 
