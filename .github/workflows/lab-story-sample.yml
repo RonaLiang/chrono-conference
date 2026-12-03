@@ -1,0 +1,85 @@
+name: The Lab Is Open – 3m30 story sample
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-story-sample-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out the pinned ChronoAI metaverse stage
+        uses: actions/checkout@v7
+        with:
+          repository: ChronoAIProject/chrono-metaverse
+          ref: cd6b589bddcc0682f8fb1637299fb95180d4429a
+          path: vendor/chrono-metaverse
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Install render tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          npm ci --prefix production/the-lab-is-open --ignore-scripts --no-audit --no-fund
+      - name: Render the audited growth opening
+        run: |
+          mkdir -p build/launch-review
+          node production/the-lab-is-open/render_growth_opening.mjs \
+            --data creative/the-lab-is-open/opening-data-lock.json \
+            --reference creative/the-lab-is-open/erdos-reference-lock.json \
+            --out build/launch-review/The-Lab-Is-Open-Growth-Opening-720p.mp4 \
+            --keyframes build/launch-review/growth-keyframes \
+            --manifest build/launch-review/growth-manifest.json \
+            --width 1280 --height 720 --fps 30
+      - name: Place the opening inside the Marina Bay venue
+        run: |
+          node production/the-lab-is-open/render_venue_opening.mjs \
+            --chart build/launch-review/The-Lab-Is-Open-Growth-Opening-720p.mp4 \
+            --metaverse vendor/chrono-metaverse \
+            --work build/launch-review/venue-keyframes \
+            --out build/launch-review/The-Lab-Is-Open-Marina-Bay-720p.mp4
+      - name: Render the 3m30 story sample
+        run: |
+          node production/the-lab-is-open/render_story_sample.mjs \
+            --opening build/launch-review/The-Lab-Is-Open-Marina-Bay-720p.mp4 \
+            --work build/launch-review/story-sample \
+            --out build/launch-review/The-Lab-Is-Open-Story-Sample-720p.mp4
+      - name: Verify the encoded sample
+        run: |
+          ffprobe -v error \
+            -show_entries format=duration:stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate,sample_rate \
+            -of json build/launch-review/The-Lab-Is-Open-Story-Sample-720p.mp4 \
+            | tee build/launch-review/story-sample-ffprobe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          probe = json.loads(Path('build/launch-review/story-sample-ffprobe.json').read_text())
+          assert 209.5 <= float(probe['format']['duration']) <= 210.5, probe
+          video = next(s for s in probe['streams'] if s['codec_type'] == 'video')
+          audio = next(s for s in probe['streams'] if s['codec_type'] == 'audio')
+          assert (video['width'], video['height'], video['r_frame_rate']) == (1280, 720, '30/1'), video
+          assert video['codec_name'] == 'h264' and video['pix_fmt'] == 'yuv420p', video
+          assert audio['codec_name'] == 'aac' and audio['sample_rate'] == '48000', audio
+          PY
+      - name: Attach the MP4 and review frames
+        uses: actions/upload-artifact@v7
+        with:
+          name: the-lab-is-open-story-sample-${{ github.run_number }}
+          path: |
+            build/launch-review/The-Lab-Is-Open-Story-Sample-720p.mp4
+            build/launch-review/story-sample/opening-endpoint.png
+            build/launch-review/story-sample-ffprobe.json
+          if-no-files-found: error
+          retention-days: 14

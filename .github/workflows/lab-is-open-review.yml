@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       scene:
-        description: Scene ID from show.json, or all
+        description: Scene ID from show.json, all, or story-sample
         default: all
         type: string
 
@@ -41,6 +41,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Check out the pinned ChronoAI metaverse stage
+        if: inputs.scene == 'story-sample'
+        uses: actions/checkout@v7
+        with:
+          repository: ChronoAIProject/chrono-metaverse
+          ref: cd6b589bddcc0682f8fb1637299fb95180d4429a
+          path: vendor/chrono-metaverse
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -55,10 +63,31 @@ jobs:
           npm ci --prefix production/the-lab-is-open --ignore-scripts --no-audit --no-fund
           bash theme/film/setup.sh
       - name: Render the review copy
+        if: inputs.scene != 'story-sample'
         env:
           SCENE: ${{ inputs.scene || 'all' }}
         run: |
           python production/the-lab-is-open/render_review.py --scene "$SCENE" --out build/launch-review/The-Lab-Is-Open.mp4
+      - name: Render the 3m30 story sample
+        if: inputs.scene == 'story-sample'
+        run: |
+          mkdir -p build/launch-review
+          node production/the-lab-is-open/render_growth_opening.mjs \
+            --data creative/the-lab-is-open/opening-data-lock.json \
+            --reference creative/the-lab-is-open/erdos-reference-lock.json \
+            --out build/launch-review/growth-opening.mp4 \
+            --keyframes build/launch-review/growth-keyframes \
+            --manifest build/launch-review/growth-manifest.json \
+            --width 1280 --height 720 --fps 30
+          node production/the-lab-is-open/render_venue_opening.mjs \
+            --chart build/launch-review/growth-opening.mp4 \
+            --metaverse vendor/chrono-metaverse \
+            --work build/launch-review/venue-keyframes \
+            --out build/launch-review/venue-opening.mp4
+          node production/the-lab-is-open/render_story_sample.mjs \
+            --opening build/launch-review/venue-opening.mp4 \
+            --work build/launch-review/story-sample \
+            --out build/launch-review/The-Lab-Is-Open.mp4
       - name: Attach the MP4 to this run
         uses: actions/upload-artifact@v7
         with:

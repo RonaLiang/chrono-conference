@@ -236,6 +236,10 @@ pass review.
 5. Approve or reject the visual grammar.
 6. Only then build the remaining module cards and motion clips.
 
+The current `00:00–03:30` cloud review is rendered by `render_story_sample.mjs` and
+`.github/workflows/lab-story-sample.yml`. It is an animatic for judging comprehension and rhythm,
+not a final claim that the still plates already contain production-quality motion.
+
 ## Acceptance checklist for every generated clip
 
 - The subject count is stable from first to last frame.
