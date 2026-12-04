@@ -1,8 +1,14 @@
-# The Lab Is Open. — launch film
+# Welcome to the Singularity — launch film
 
-## Canonical one-hour story
+## December 17 premiere
 
-[`STORYLINE_V4.md`](STORYLINE_V4.md) is the current narrative source of truth. It begins with the
+[Current director’s script](WELCOME_TO_THE_SINGULARITY.md) · [Audience research and media plan](SINGULARITY_CAMPAIGN.md)
+
+The script includes the English narration, timed screen direction, research evidence, real product captures and short-form copy. The working premiere time is 16:00 Singapore time on December 17. The operations schedule still needs alignment before timed ads and reminders go out.
+
+## Previous V4 production materials
+
+[`STORYLINE_V4.md`](STORYLINE_V4.md) documents the previous narrative direction. It begins with the
 audited growth opening, then follows one public question through candidate answers, rejection,
 verification, reusable skills and a public record. NyxID, NyxBot, Ornn and the heca preview enter
 only when that research journey creates a concrete need.
